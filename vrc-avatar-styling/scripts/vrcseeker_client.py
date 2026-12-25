@@ -108,7 +108,7 @@ def get_config(explicit_env: str | None = None) -> tuple[str, str]:
 
 def is_likely_avatar_base(item: dict[str, Any]) -> bool:
     """Detect full avatar bases mixed into VRCSeeker's clothing pool."""
-    name = (item.get("name") or "").strip()
+    name = (item.get("name") or item.get("title") or "").strip()
     if not name:
         return False
     low = name.lower()
@@ -412,29 +412,113 @@ def cmd_crop(args: argparse.Namespace) -> dict[str, Any]:
 
 def cmd_point(args: argparse.Namespace) -> dict[str, Any]:
     api_key, mcp_url = get_config(args.env_file)
+    req_k = min(50, max(args.top_k, args.top_k + 10)) if (args.pool == "clothing" and not args.keep_avatars) else args.top_k
     res = call_mcp_tool(
         "decompose_search_point",
-        {"query_id": args.query_id, "point": [args.x, args.y], "pool": args.pool, "top_k": args.top_k},
+        {"query_id": args.query_id, "point": [args.x, args.y], "pool": args.pool, "top_k": req_k},
         api_key,
         mcp_url,
     )
-    if res.get("ok") and isinstance(res.get("items"), list) and args.pool == "clothing" and not args.keep_avatars:
-        items, dropped = filter_avatar_items(res["items"])
-        res["items"] = normalize_for_booth_fetch(items, f"vrcseeker_point:{args.pool}")
-        res["filtered_avatar_bases"] = dropped
+    if not res.get("ok"):
+        return res
+
+    total_dropped = 0
+    flat_items: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    slots: dict[str, list[dict[str, Any]]] = {"clothing": [], "hair": [], "accessories": []}
+
+    if isinstance(res.get("parts"), list):
+        for part in res["parts"]:
+            pool = part.get("pool") or args.pool
+            hits = part.get("hits") or part.get("items") or []
+            dropped = 0
+            if pool == "clothing" and not args.keep_avatars:
+                hits, dropped = filter_avatar_items(hits)
+                total_dropped += dropped
+            hits = normalize_for_booth_fetch(hits[: args.top_k], f"vrcseeker_point:{pool}")
+            part["hits"] = hits
+            part["filtered_avatar_bases"] = dropped
+            for it in hits:
+                iid = str(it.get("item_id") or "")
+                if iid and iid not in seen_ids:
+                    seen_ids.add(iid)
+                    flat_items.append(it)
+                    if pool in slots:
+                        slots[pool].append(it)
+    elif isinstance(res.get("items"), list):
+        items = res["items"]
+        if args.pool == "clothing" and not args.keep_avatars:
+            items, total_dropped = filter_avatar_items(items)
+        flat_items = normalize_for_booth_fetch(items[: args.top_k], f"vrcseeker_point:{args.pool}")
+        if args.pool in slots:
+            slots[args.pool] = list(flat_items)
+
+    res["items"] = flat_items
+    res["slots"] = slots
+    res["filtered_avatar_bases"] = total_dropped
+    res["total"] = len(flat_items)
     return res
+
+
+def format_summary(command: str, result: dict[str, Any]) -> str:
+    """Format a compact one-line-per-hit summary for terminal inspection."""
+    if not result.get("ok", True):
+        return f"[{command}] ERROR: {result.get('error') or result.get('message') or 'unknown error'}"
+
+    lines: list[str] = []
+    if command == "health":
+        pools = result.get("pools") or result.get("health") or {}
+        lines.append(f"[health] ok=True auth={result.get('authenticated')} pools={list(pools.keys()) if isinstance(pools, dict) else pools}")
+        return "\n".join(lines)
+
+    if isinstance(result.get("slots"), dict) and command == "decompose":
+        qid = result.get("query_id") or "-"
+        lines.append(
+            f"[decompose] query_id={qid} filtered_avatars={result.get('filtered_avatar_bases_total', 0)}"
+        )
+        for slot_name, items in result["slots"].items():
+            if not items:
+                continue
+            lines.append(f"  -- {slot_name} ({len(items)}) --")
+            for idx, it in enumerate(items, start=1):
+                sim = it.get("similarity")
+                sim_s = f"{float(sim):.3f}" if isinstance(sim, (int, float)) else "-"
+                price = it.get("price")
+                price_s = f"JPY {price}" if price is not None else "-"
+                title = str(it.get("title") or it.get("name") or "")[:60]
+                lines.append(f"  {idx:02d}. {it.get('item_id')} | sim={sim_s} | {price_s} | {title}")
+        return "\n".join(lines)
+
+    items = result.get("items") if isinstance(result.get("items"), list) else []
+    qid = result.get("query_id")
+    hdr = f"[{command}] count={len(items)}"
+    if qid:
+        hdr += f" query_id={qid}"
+    if "filtered_avatar_bases" in result:
+        hdr += f" filtered_avatars={result['filtered_avatar_bases']}"
+    lines.append(hdr)
+    for idx, it in enumerate(items, start=1):
+        sim = it.get("similarity")
+        sim_s = f"{float(sim):.3f}" if isinstance(sim, (int, float)) else "-"
+        price = it.get("price")
+        price_s = f"JPY {price}" if price is not None else "-"
+        title = str(it.get("title") or it.get("name") or "")[:60]
+        lines.append(f"  {idx:02d}. {it.get('item_id')} | sim={sim_s} | {price_s} | {title}")
+    return "\n".join(lines)
 
 
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--env-file", default=argparse.SUPPRESS, help="Optional explicit path to .env file.")
     common.add_argument("-o", "--output", default=argparse.SUPPRESS, help="Write JSON output to file instead of stdout.")
+    common.add_argument("--summary", action="store_true", default=argparse.SUPPRESS, help="Print compact one-line-per-hit summary to stdout.")
 
     p = argparse.ArgumentParser(
         description="Direct VRCSeeker (ex-BOOTH Lens) Streamable-HTTP MCP client with .env support."
     )
     p.add_argument("--env-file", default=None, help="Optional explicit path to .env file.")
     p.add_argument("-o", "--output", default=None, help="Write JSON output to file instead of stdout.")
+    p.add_argument("--summary", action="store_true", default=False, help="Print compact one-line-per-hit summary to stdout.")
     sub = p.add_subparsers(dest="command", required=True)
 
     sp_h = sub.add_parser("health", parents=[common], help="Check VRCSeeker health & loaded pools.")
@@ -499,10 +583,14 @@ def main() -> int:
         out_path = Path(args.output).expanduser().resolve()
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(text, encoding="utf-8")
-        print(f"Saved VRCSeeker output to {out_path}")
+        if args.summary:
+            print(format_summary(args.command, result))
+            print(f"(Saved full JSON to {out_path})")
+        else:
+            print(f"Saved VRCSeeker output to {out_path}")
     else:
         try:
-            print(text)
+            print(format_summary(args.command, result) if args.summary else text)
         except BrokenPipeError:
             return 0
     return 0 if result.get("ok", True) else 1

@@ -17,9 +17,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+from booth_http import USER_AGENT, classify_http_error
 
 try:
     from PIL import Image
@@ -31,7 +34,6 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
 DEFAULT_INDEX = SKILL_ROOT / "assets" / "anchors" / "anchor_index.json"
 DEFAULT_CACHE = SKILL_ROOT / ".cache" / "anchors"
-USER_AGENT = "vrc-avatar-styling-anchor-prep/2.0 (https://booth.pm/)"
 
 
 def fetch_booth_item_images(booth_id: str) -> list[str]:
@@ -213,17 +215,33 @@ def main() -> int:
         return 0
 
     cache_root = Path(args.cache_dir).expanduser().resolve()
-    if args.slug:
-        slug, entry = resolve_slug(anchors, args.slug)
-        if entry is None:
-            if not args.booth_id:
-                print(json.dumps({
-                    "ok": False,
-                    "error": "unknown_slug",
-                    "message": f"'{args.slug}' not found in anchor_index.json. Pass --booth-id <id> to fetch on demand.",
-                }, ensure_ascii=False, indent=2))
-                return 1
-            slug = args.slug.strip().lower()
+    try:
+        if args.slug:
+            slug, entry = resolve_slug(anchors, args.slug)
+            if entry is None:
+                if not args.booth_id:
+                    print(json.dumps({
+                        "ok": False,
+                        "error": "unknown_slug",
+                        "message": f"'{args.slug}' not found in anchor_index.json. Pass --booth-id <id> to fetch on demand.",
+                    }, ensure_ascii=False, indent=2))
+                    return 1
+                slug = args.slug.strip().lower()
+                entry = {
+                    "booth_id": str(args.booth_id),
+                    "full_body_image_index": args.full_idx,
+                    "full_body_crop_box": None,
+                    "face_image_index": args.face_idx,
+                    "face_tier": "ad_hoc",
+                    "face_has_text": True,
+                    "notes": "Ad-hoc on-demand anchor; visually inspect before Anchored Dressing.",
+                }
+            res = prepare_avatar(slug, entry, cache_root, force=args.force)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res.get("ok") else 1
+
+        if args.booth_id:
+            slug = f"booth_{args.booth_id}"
             entry = {
                 "booth_id": str(args.booth_id),
                 "full_body_image_index": args.full_idx,
@@ -231,25 +249,13 @@ def main() -> int:
                 "face_image_index": args.face_idx,
                 "face_tier": "ad_hoc",
                 "face_has_text": True,
-                "notes": "Ad-hoc on-demand anchor; visually inspect before Anchored Dressing.",
             }
-        res = prepare_avatar(slug, entry, cache_root, force=args.force)
-        print(json.dumps(res, ensure_ascii=False, indent=2))
-        return 0 if res.get("ok") else 1
-
-    if args.booth_id:
-        slug = f"booth_{args.booth_id}"
-        entry = {
-            "booth_id": str(args.booth_id),
-            "full_body_image_index": args.full_idx,
-            "full_body_crop_box": None,
-            "face_image_index": args.face_idx,
-            "face_tier": "ad_hoc",
-            "face_has_text": True,
-        }
-        res = prepare_avatar(slug, entry, cache_root, force=args.force)
-        print(json.dumps(res, ensure_ascii=False, indent=2))
-        return 0 if res.get("ok") else 1
+            res = prepare_avatar(slug, entry, cache_root, force=args.force)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res.get("ok") else 1
+    except urllib.error.HTTPError as exc:
+        print(json.dumps(classify_http_error(exc), ensure_ascii=False, indent=2))
+        return 1
 
     p.print_help()
     return 1

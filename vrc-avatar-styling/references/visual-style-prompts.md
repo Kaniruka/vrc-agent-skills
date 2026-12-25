@@ -8,14 +8,14 @@
 2. **2D 严格转译**：用户提供的 2D 立绘或灵感图仅提炼为文字描述（版型、色块、细节），不传入生图模型或 VRCSeeker。
 3. **分层上限（≤ 3 图/次）**：将 **Full-Body Pass** 与 **Face/Eye Pass** 拆分为独立调用，确保脸模与眼瞳细节不糊化。
 4. **纯正 Unity `lilToon` 棚拍质感**：纯白背景（`#FFFFFF`）配柔和地面投影，日系 BOOTH 官方 3D 模型质感（柔和淡色轮廓线、自然体积阴影、轻微 MatCap 高光、通透高调打光）；画面四角保持纯白，不含文字标题、水印、二维码或参数块。
-5. **单张横向拼接交付**：同时呈现 2 套方案或 A/B 眼瞳对比时，均锚定同一张素体基准图，用 Python Pillow（4px `#EBEBEB` 分隔线）横向拼成**单张 PNG** 交付。
-6. **选图避坑**：BOOTH 商品首图 `_0.jpg` 常含大字、多色条或内衣展示；`booth_fetch.py download --max-per-item 3` 后优先挑构图干净、正面无大字的商品图作为参考，或用文字明确锁定所需配色。
+5. **单张横向拼接与路径约定**：同时呈现 2 套方案或 A/B 眼瞳对比时，均锚定同一张素体基准图；调用生图子代理时明确要求在回复中返回**最终落盘文件的完整绝对路径**，随后直接调用 `python scripts/compose_images.py stitch <img_a> <img_b> --out <out.png>`（默认 4px `#EBEBEB` 分隔线）生成单张 PNG，无需手写 Pillow 脚本或猜测目录。
+6. **选图避坑**：BOOTH 商品首图 `_0.jpg` 常含大字、多色条或内衣展示；先用 `booth_fetch.py item <id> --gallery-sheet <out.png>` 一次看全该商品所有图，再用 `booth_fetch.py download --ids <id> --indices <clean_idx>` 精准下载构图干净、正面无大字的商品图作为参考。
 
 ---
 
 ## 一、Stage 1 · Concept Dressing（3D 概念试穿对齐，1 图锚定）
 
-用于把模糊的 **Vibe Brief** 快速具象为可反搜的 Unity `lilToon` 3D 穿搭图。约束服装设计贴近真实 BOOTH 3D 常见版型语言（便于 Stage 2 用 `vrcseeker_client.py decompose` 精准反搜）。
+用于把模糊的 **Vibe Brief** 快速具象为可反搜的 Unity `lilToon` 3D 穿搭图。约束服装设计贴近真实 BOOTH 3D 常见版型语言（便于 Stage 2 用 `vrcseeker_client.py decompose` 精准反搜）。涉及多件拼装或原设角色复刻时，在 Prompt 中显式写清三区结构边界（独立上装/抹胸下摆是否露腰、超短热裤与独立腰裙的层次、鞋型鞋跟与袜套高度），忠实保留分层结构。
 
 - **`image_references`**：`[.cache/anchors/<slug>/front_full.png]`（单人正面全身锚点）
 - **画幅**：`1:1`
@@ -51,9 +51,10 @@ Edit the first reference image (the locked 3D VRChat base avatar [Base Name] in 
   1. `.cache/anchors/<slug>/front_face.png`（必选，锁定素体脸型与眼眶）
   2. `<tmp>/dl/<eye_or_makeup_id>_<clean_idx>.jpg`（真实 BOOTH 眼瞳/妆容图）
   3. `<tmp>/dl/<hair_id>_<clean_idx>.jpg`（可选，核对刘海遮挡与脸周发丝）
+- **构图防裁切边界**：含高耸兽耳/狐耳/头饰时，在画幅顶部强制预留约 `15%` 纯白留白，确保耳尖完整入镜；下缘收于锁骨/毛领中景处，保持干净棚拍构图以减少重绘。
 
 ```text
-Edit the first reference image (close-up front portrait of the locked 3D VRChat base avatar [Base Name] in Unity lilToon shader style) while keeping her exact face sculpt, eye shape, nose, mouth, skin tone, and upper eyelashes faithful. Remove any title text, borders, patterned backgrounds, promo badges, watermarks, or foreground hands/sleeves from the first reference image, placing only the clean portrait on a pure white studio background (#FFFFFF) with airy Unity studio lighting. [If 3rd ref swaps hairstyle and original cover wears headwear: Remove original headwear.] Apply the iris style and shading from the second reference image with [exact left/right iris colors, heterochromia setup if any, pupil shape, specular highlights, and motif]. [If 3rd ref provided: Match the front bangs and side hair framing from the third reference image.] Place only a tiny minimal grey label "[Eye A]" centered at the top. Crisp close-up 3D Unity lilToon render with glossy multi-layered anime eyes.
+Edit the first reference image (close-up front portrait of the locked 3D VRChat base avatar [Base Name] in Unity lilToon shader style) while keeping her exact face sculpt, eye shape, nose, mouth, skin tone, and upper eyelashes faithful. Frame as a clean head-and-shoulders studio portrait ending at the collarbone/collar line with at least 15% pure white headroom above the top of the head/kemonomimi ear tips so ears and headwear are never cropped. Remove any title text, borders, patterned backgrounds, promo badges, watermarks, or foreground hands/sleeves from the first reference image, placing only the clean portrait on a pure white studio background (#FFFFFF) with airy Unity studio lighting. [If 3rd ref swaps hairstyle and original cover wears headwear: Remove original headwear.] Apply the iris style and shading from the second reference image with [exact left/right iris colors, heterochromia setup if any, pupil shape, specular highlights, and motif]. [If 3rd ref provided: Match the front bangs and side hair framing from the third reference image.] Place only a tiny minimal grey label "[Eye A]" centered at the top. Crisp close-up 3D Unity lilToon render with glossy multi-layered anime eyes.
 ```
 
 ---
@@ -61,5 +62,5 @@ Edit the first reference image (close-up front portrait of the locked 3D VRChat 
 ## 三、无生图能力宿主优雅降级（Lookboard + 提示词包）
 
 当当前运行宿主无内置图片编辑能力时：
-1. 用 Python Pillow 将 `front_full.png`（左）与选定的真实 BOOTH 衣装/发型/眼瞳/配饰商品图（右）拼成单张高清 **组合 Lookboard PNG** 展示给用户；
+1. 调用 `python scripts/compose_images.py lookboard --items-json <spec.json> --out <out>/lookboard.png` 将 `front_full.png` 与选定的真实 BOOTH 衣装/发型/眼瞳/配饰商品图拼成单张高清 **组合 Lookboard PNG** 展示给用户；
 2. 同时输出已填好具体单品细节与本地图片路径的 **Grounded Try-On 英文提示词包**，供用户一键粘贴到外部生图工具（Gemini / Nano Banana 等）预览。

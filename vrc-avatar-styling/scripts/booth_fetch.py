@@ -33,12 +33,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = os.environ.get(
-    "BOOTH_USER_AGENT",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/131.0.0.0 Safari/537.36",
-)
+from booth_http import USER_AGENT, classify_http_error
 
 ITEM_ID_RE = re.compile(r"/items/(\d+)")
 SHOP_SUBDOMAIN_RE = re.compile(r"https?://([a-zA-Z0-9-]+)\.booth\.pm(?:/|$)", re.I)
@@ -49,8 +44,8 @@ RESERVED_SUBDOMAINS = {
 DEFAULT_VERIFY_WORKERS = 6
 
 ALLOWED_IMAGE_HOSTS = ("booth.pximg.net",)
-MAX_DOWNLOAD_ITEMS = 10
-MAX_IMAGES_PER_ITEM = 10
+MAX_DOWNLOAD_ITEMS = 24
+MAX_IMAGES_PER_ITEM = 20
 MAX_IMAGE_BYTES = 15 * 1024 * 1024  # 15 MB per image
 MAX_HARD_PAGES = 5
 NARROW_QUERY_THRESHOLD = 30
@@ -605,7 +600,12 @@ def compute_quality_and_compat(
     return q_score, is_junk, compat
 
 
-def clean_item_json(data: dict[str, Any], target_avatar: str | None = None) -> dict[str, Any]:
+def clean_item_json(
+    data: dict[str, Any],
+    target_avatar: str | None = None,
+    *,
+    full_description: bool = False,
+) -> dict[str, Any]:
     """Normalize BOOTH /ja/items/{id}.json into a compact, agent-friendly record."""
     item_id = str(data.get("id", ""))
     description = data.get("description") or ""
@@ -703,7 +703,11 @@ def clean_item_json(data: dict[str, Any], target_avatar: str | None = None) -> d
         "gimmick_hints": extract_pattern_hits(combined_text, GIMMICK_PATTERNS),
         "thumbnails": images,
         "description_excerpt": description[:1200].strip(),
+        "description_length": len(description),
+        "description_truncated": len(description) > 1200,
     }
+    if full_description:
+        record["description"] = description.strip()
 
     q_score, is_junk, compat = compute_quality_and_compat(record, target_avatar=target_avatar)
     record["quality_score"] = q_score
@@ -829,10 +833,12 @@ def fetch_item_meta(
     item_id: str,
     cookie_header: str | None = None,
     target_avatar: str | None = None,
+    *,
+    full_description: bool = False,
 ) -> dict[str, Any]:
     url = f"https://booth.pm/ja/items/{item_id}.json"
     payload = json.loads(http_get(url, cookie_header=cookie_header))
-    return clean_item_json(payload, target_avatar=target_avatar)
+    return clean_item_json(payload, target_avatar=target_avatar, full_description=full_description)
 
 
 def fetch_items_concurrent(
@@ -840,6 +846,8 @@ def fetch_items_concurrent(
     cookie_header: str | None = None,
     target_avatar: str | None = None,
     max_workers: int = DEFAULT_VERIFY_WORKERS,
+    *,
+    full_description: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Fetch and clean multiple BOOTH item JSONs concurrently while preserving input order."""
     if not item_ids:
@@ -847,11 +855,24 @@ def fetch_items_concurrent(
     results_map: dict[str, dict[str, Any]] = {}
     errors: list[dict[str, Any]] = []
 
-    def _worker(cid: str) -> tuple[str, dict[str, Any] | None, str | None]:
+    def _worker(cid: str) -> tuple[str, dict[str, Any] | None, dict[str, Any] | None]:
         try:
-            return cid, fetch_item_meta(cid, cookie_header=cookie_header, target_avatar=target_avatar), None
+            return (
+                cid,
+                fetch_item_meta(
+                    cid,
+                    cookie_header=cookie_header,
+                    target_avatar=target_avatar,
+                    full_description=full_description,
+                ),
+                None,
+            )
+        except urllib.error.HTTPError as exc:
+            diag = classify_http_error(exc)
+            diag["id"] = cid
+            return cid, None, diag
         except Exception as exc:
-            return cid, None, str(exc)
+            return cid, None, {"id": cid, "error": str(exc)}
 
     workers = max(1, min(max_workers, len(item_ids)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
@@ -859,7 +880,7 @@ def fetch_items_concurrent(
             if meta is not None:
                 results_map[cid] = meta
             else:
-                errors.append({"id": cid, "error": err or "unknown error"})
+                errors.append(err or {"id": cid, "error": "unknown error"})
 
     ordered = [results_map[cid] for cid in item_ids if cid in results_map]
     return ordered, errors
@@ -1176,6 +1197,74 @@ def compute_bucket_scores_and_partition(
     }
 
 
+def render_gallery_sheet(
+    items: list[dict[str, Any]],
+    out_path: Path,
+    *,
+    cols: int = 4,
+    thumb_size: int = 240,
+) -> dict[str, Any]:
+    """Render all product images of one or more BOOTH items into a numbered PNG gallery sheet."""
+    from PIL import Image, ImageDraw
+
+    entries: list[tuple[str, int, str]] = []
+    for item in items:
+        iid = str(item.get("id") or "?")
+        for idx, url in enumerate(item.get("thumbnails") or []):
+            if url:
+                entries.append((iid, idx, url))
+
+    if not entries:
+        return {"ok": False, "error": "no_gallery_images", "count": 0}
+
+    def _dl(entry: tuple[str, int, str]) -> Image.Image | None:
+        try:
+            raw_b, _ = download_image_bytes(entry[2], timeout=15)
+            return Image.open(io.BytesIO(raw_b)).convert("RGB")
+        except Exception:
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        imgs = list(ex.map(_dl, entries))
+
+    cols = max(1, min(cols, len(entries)))
+    rows = (len(entries) + cols - 1) // cols
+    pad = 12
+    header_h = 34
+    label_h = 26
+    w = cols * (thumb_size + pad) + pad
+    h = header_h + rows * (thumb_size + label_h + pad) + pad
+    sheet = Image.new("RGB", (w, h), (246, 248, 251))
+    draw = ImageDraw.Draw(sheet)
+
+    item_ids_str = ",".join(str(it.get("id") or "?") for it in items[:4])
+    draw.text((pad, 10), f"BOOTH Gallery Sheet [{item_ids_str}] ({len(entries)} images)", fill=(22, 26, 34))
+
+    for pos, ((iid, img_idx, _url), im) in enumerate(zip(entries, imgs)):
+        r, c = divmod(pos, cols)
+        x = pad + c * (thumb_size + pad)
+        y = header_h + r * (thumb_size + label_h + pad)
+        draw.rectangle([x - 2, y - 2, x + thumb_size + 2, y + thumb_size + label_h], fill=(255, 255, 255), outline=(224, 228, 235))
+        if im is not None:
+            im_copy = im.copy()
+            im_copy.thumbnail((thumb_size, thumb_size), Image.Resampling.LANCZOS)
+            sheet.paste(im_copy, (x + (thumb_size - im_copy.width) // 2, y + (thumb_size - im_copy.height) // 2))
+        else:
+            draw.text((x + 10, y + thumb_size // 2 - 6), "IMAGE UNAVAILABLE", fill=(180, 50, 50))
+        draw.text((x + 6, y + thumb_size + 6), f"{iid}_{img_idx} (idx #{img_idx})", fill=(20, 24, 33))
+
+    resolved = out_path.expanduser().resolve()
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(resolved, format="PNG")
+    return {
+        "ok": True,
+        "path": str(resolved),
+        "uri": resolved.as_uri(),
+        "count": len(entries),
+        "indices": [{"item_id": iid, "index": idx} for iid, idx, _ in entries],
+    }
+
+
 def cmd_item(args: argparse.Namespace) -> dict[str, Any]:
     cookie_header = load_cookie_header(args.cookies)
     seen: set[str] = set()
@@ -1190,15 +1279,38 @@ def cmd_item(args: argparse.Namespace) -> dict[str, Any]:
         if item_id not in seen:
             seen.add(item_id)
             ids.append(item_id)
-    results, fetch_errs = fetch_items_concurrent(ids, cookie_header=cookie_header, target_avatar=args.avatar)
+    results, fetch_errs = fetch_items_concurrent(
+        ids,
+        cookie_header=cookie_header,
+        target_avatar=args.avatar,
+        full_description=bool(getattr(args, "full_description", False)),
+    )
     errors.extend(fetch_errs)
-    return {"items": results, "errors": errors}
+    out: dict[str, Any] = {"items": results, "errors": errors}
+    gallery_out = getattr(args, "gallery_sheet", None)
+    if gallery_out and results:
+        out["gallery_sheet"] = render_gallery_sheet(results, Path(gallery_out))
+    return out
 
 
 def cmd_download(args: argparse.Namespace) -> dict[str, Any]:
     """Download shortlisted BOOTH item images on demand into a local directory."""
     cookie_header = load_cookie_header(args.cookies)
     item_ids = parse_shortlist_ids(args.ids, max_items=MAX_DOWNLOAD_ITEMS)
+
+    selected_indices: list[int] | None = None
+    raw_indices = getattr(args, "indices", None)
+    if raw_indices:
+        selected_indices = []
+        for tok in str(raw_indices).split(","):
+            tok = tok.strip()
+            if not tok:
+                continue
+            idx_val = int(tok)
+            if idx_val < 0:
+                raise ValueError("--indices must contain non-negative integers.")
+            if idx_val not in selected_indices:
+                selected_indices.append(idx_val)
 
     max_per_item = args.max_per_item
     if max_per_item < 1 or max_per_item > MAX_IMAGES_PER_ITEM:
@@ -1219,7 +1331,7 @@ def cmd_download(args: argparse.Namespace) -> dict[str, Any]:
         try:
             payload = json.loads(http_get(meta_url, cookie_header=cookie_header))
         except urllib.error.HTTPError as exc:
-            entry["errors"].append(f"metadata HTTP {exc.code}: {exc.reason}")
+            entry["errors"].append(classify_http_error(exc))
             manifest_items.append(entry)
             continue
         except Exception as exc:
@@ -1228,27 +1340,34 @@ def cmd_download(args: argparse.Namespace) -> dict[str, Any]:
             continue
 
         entry["title"] = payload.get("name")
-        image_urls: list[str] = []
+        all_urls: list[str] = []
         for img in payload.get("images") or []:
             if isinstance(img, dict):
                 url = img.get("original") or img.get("resized")
                 if url:
-                    image_urls.append(url)
-            if len(image_urls) >= max_per_item:
-                break
+                    all_urls.append(url)
 
-        if not image_urls:
+        if not all_urls:
             entry["errors"].append("no product images found in BOOTH metadata")
             manifest_items.append(entry)
             continue
 
-        for idx, img_url in enumerate(image_urls):
+        if selected_indices is not None:
+            targets_with_idx = [(idx, all_urls[idx]) for idx in selected_indices if idx < len(all_urls)]
+            missing = [idx for idx in selected_indices if idx >= len(all_urls)]
+            if missing:
+                entry["errors"].append(f"requested indices out of range (total {len(all_urls)}): {missing}")
+        else:
+            targets_with_idx = list(enumerate(all_urls[:max_per_item]))
+
+        for idx, img_url in targets_with_idx:
             try:
                 raw_bytes, content_type = download_image_bytes(img_url)
                 ext = infer_image_extension(content_type, img_url)
                 dest = out_dir / f"{item_id}_{idx}{ext}"
                 dest.write_bytes(raw_bytes)
                 entry["files"].append({
+                    "index": idx,
                     "path": str(dest),
                     "uri": dest.as_uri(),
                     "size": len(raw_bytes),
@@ -1644,9 +1763,19 @@ def cmd_shop(args: argparse.Namespace) -> dict[str, Any]:
     url = f"https://{sub}.booth.pm/items{qs}"
     page_html = fetch_page(url, cookie_header, use_playwright=args.playwright)
     items = parse_item_cards_from_html(page_html, limit=args.limit)
+    fallback_unfiltered = False
+    if not items and args.query.strip() and getattr(args, "fallback_list", False):
+        fb_params = [("page", str(args.page))] if args.page > 1 else []
+        fb_qs = f"?{urllib.parse.urlencode(fb_params)}" if fb_params else ""
+        fb_url = f"https://{sub}.booth.pm/items{fb_qs}"
+        fb_html = fetch_page(fb_url, cookie_header, use_playwright=args.playwright)
+        items = parse_item_cards_from_html(fb_html, limit=args.limit)
+        url = fb_url
+        fallback_unfiltered = True
     return {
         "shop_subdomain": sub,
         "url": url,
+        "fallback_unfiltered": fallback_unfiltered,
         "count": len(items),
         "items": items,
     }
@@ -1686,7 +1815,7 @@ def _extract_candidate_rows_from_json(raw: Any, slot: str | None = None) -> list
     """Extract (id, similarity, source) rows from VRCSeeker or booth_fetch JSON outputs."""
     rows: list[dict[str, Any]] = []
     if isinstance(raw, dict):
-        # VRCSeeker decompose output has `slots: {clothing, hair, accessories}`
+        # VRCSeeker decompose / normalized point output has `slots: {clothing, hair, accessories}`
         if isinstance(raw.get("slots"), dict):
             if slot and slot in raw["slots"]:
                 rows.extend(raw["slots"][slot])
@@ -1694,6 +1823,17 @@ def _extract_candidate_rows_from_json(raw: Any, slot: str | None = None) -> list
                 for s_items in raw["slots"].values():
                     if isinstance(s_items, list):
                         rows.extend(s_items)
+        # Raw VRCSeeker `decompose_search_point` or `decompose` output with `parts: [{pool, hits}]`
+        elif isinstance(raw.get("parts"), list):
+            for part in raw["parts"]:
+                if not isinstance(part, dict):
+                    continue
+                pool = part.get("pool")
+                if slot and pool and pool != slot:
+                    continue
+                hits = part.get("hits") or part.get("items") or []
+                if isinstance(hits, list):
+                    rows.extend(hits)
         elif isinstance(raw.get("buckets"), dict):
             for b_name in ("mainstream", "niche_gems", "rising_or_cross_avatar"):
                 rows.extend(raw["buckets"].get(b_name) or [])
@@ -2132,10 +2272,48 @@ def cmd_manifest_init(args: argparse.Namespace) -> dict[str, Any]:
     return manifest
 
 
+def format_summary(command: str, output: dict[str, Any]) -> str:
+    """Format a compact one-line-per-item summary for terminal inspection."""
+    rows = _extract_candidate_rows_from_json(output)
+    lines: list[str] = [f"[{command}] count={len(rows)}"]
+    if output.get("fallback_unfiltered"):
+        lines[0] += " (fallback_unfiltered=True)"
+    if isinstance(output.get("gallery_sheet"), dict) and output["gallery_sheet"].get("ok"):
+        lines.append(f"  gallery_sheet: {output['gallery_sheet']['path']} ({output['gallery_sheet']['count']} imgs)")
+    for idx, it in enumerate(rows, start=1):
+        iid = it.get("id") or it.get("item_id") or "?"
+        price = it.get("target_avatar_price_jpy")
+        if price is None:
+            price = it.get("price_min_jpy")
+        if price is None:
+            price = it.get("price_jpy")
+        price_s = f"JPY {price}" if price is not None else "-"
+        hearts = it.get("wish_lists_count")
+        h_s = f"H:{hearts}" if hearts is not None else ""
+        tier = ((it.get("avatar_compat") or {}).get("tier") or "")
+        var = it.get("target_avatar_variation") or ""
+        name = str(it.get("name") or it.get("title") or "")[:52]
+        parts = [f"  {idx:02d}. {iid}", price_s]
+        if h_s:
+            parts.append(h_s)
+        if tier:
+            parts.append(tier)
+        if var:
+            parts.append(f"[{var[:24]}]")
+        if name:
+            parts.append(name)
+        lines.append(" | ".join(parts))
+    errs = output.get("errors") or output.get("verify_errors") or []
+    if errs:
+        lines.append(f"  errors ({len(errs)}): {errs[:3]}")
+    return "\n".join(lines)
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--cookies", default=argparse.SUPPRESS, help="Path to Netscape cookies.txt, raw cookie file, or raw Cookie header string (or set BOOTH_COOKIE).")
     common.add_argument("-o", "--output", default=argparse.SUPPRESS, help="Optional file path to write UTF-8 JSON output directly.")
+    common.add_argument("--summary", action="store_true", default=argparse.SUPPRESS, help="Print compact one-line-per-item summary to stdout.")
 
     parser = argparse.ArgumentParser(
         description="Lightweight BOOTH JSON, concurrent hybrid discovery, Contact Sheet, and manifest fetcher."
@@ -2150,17 +2328,26 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional file path to write UTF-8 JSON output directly (avoids Windows PowerShell pipe encoding issues).",
     )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        default=False,
+        help="Print compact one-line-per-item summary to stdout.",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_item = sub.add_parser("item", parents=[common], help="Fetch clean details via official /ja/items/{id}.json API.")
     p_item.add_argument("targets", nargs="+", help="One or more BOOTH item IDs or URLs.")
     p_item.add_argument("--avatar", help="Optional target avatar slug for compatibility scoring.")
+    p_item.add_argument("--full-description", action="store_true", help="Include untruncated full Japanese description in output.")
+    p_item.add_argument("--gallery-sheet", help="Optional PNG path to render all product images with index numbers.")
     p_item.set_defaults(func=cmd_item)
 
     p_dl = sub.add_parser("download", parents=[common], help="Download shortlisted BOOTH item images to a local temp directory.")
-    p_dl.add_argument("--ids", required=True, help="Comma-separated BOOTH item IDs or URLs (shortlist only, max 10).")
+    p_dl.add_argument("--ids", required=True, help=f"Comma-separated BOOTH item IDs or URLs (shortlist only, max {MAX_DOWNLOAD_ITEMS}).")
     p_dl.add_argument("--out", required=True, help="Output directory for downloaded images.")
-    p_dl.add_argument("--max-per-item", type=int, default=3, help="Max images to download per item (1-10, default 3).")
+    p_dl.add_argument("--max-per-item", type=int, default=3, help=f"Max images to download per item (1-{MAX_IMAGES_PER_ITEM}, default 3).")
+    p_dl.add_argument("--indices", help="Optional comma-separated 0-based image indices to download (e.g. 0,14,15).")
     p_dl.set_defaults(func=cmd_download)
 
     p_search = sub.add_parser("search", parents=[common], help="Search BOOTH with 3D category routing, pagination, and except_words[].")
@@ -2220,6 +2407,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_shop.add_argument("query", nargs="?", default="", help="Optional keyword filter inside the shop.")
     p_shop.add_argument("--page", type=int, default=1)
     p_shop.add_argument("--limit", type=int, default=24)
+    p_shop.add_argument("--fallback-list", action="store_true", help="If keyword query returns 0 items, fetch the unfiltered shop listing.")
     p_shop.add_argument("--playwright", action="store_true")
     p_shop.set_defaults(func=cmd_shop)
 
@@ -2295,19 +2483,22 @@ def main() -> int:
     try:
         output = args.func(args)
     except urllib.error.HTTPError as exc:
-        print(json.dumps({"error": f"HTTP {exc.code}: {exc.reason}"}, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps(classify_http_error(exc), ensure_ascii=False), file=sys.stderr)
         return 1
     except Exception as exc:
-        print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1
     rendered = json.dumps(output, ensure_ascii=False, indent=2)
     if args.output:
         out_path = Path(args.output)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered, encoding="utf-8")
+        if args.summary:
+            print(format_summary(args.command, output))
+            print(f"(Saved full JSON to {out_path.resolve()})")
     else:
         try:
-            print(rendered)
+            print(format_summary(args.command, output) if args.summary else rendered)
         except BrokenPipeError:
             return 0
     return 0

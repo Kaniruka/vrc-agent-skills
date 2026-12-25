@@ -11,7 +11,8 @@
   - `decompose <3d_concept_img> --detail full --top-k 12`：自动将 3D **Concept Dressing** 拆解为服装、发型、鞋靴/配饰等部位并分池反搜，擅长锁定**版型剪影、发型轮廓与饰品细节**。
   - `text "<自然语言>" --pool clothing|hair|accessories --top-k 12`：支持中/英/日自然语言（约 0.5–2s），零素体污染，擅长锁定**色彩与整体氛围**。
   - `image-url <booth_thumb_url> --pool <pool>`：替代旧版静态 `expand`，拿用户喜欢的某件真实 BOOTH 3D 图直接反搜同风格视觉近邻。
-  - `point --query-id <id> --x <0..1> --y <0..1>`：调用服务端 SAM 2 点选分割单件细节反搜。
+  - `point --query-id <id> --x <0..1> --y <0..1> --pool clothing|hair|accessories`：调用服务端 SAM 2 点选分割单件细节反搜，脚本自动对 `parts` 做素体过滤并同步产出 `items` 与 `slots`（可直接喂给 `verify-ids`）。
+  - 所有子命令均支持 `--summary`（终端打印一行一条的紧凑摘要，同时可配合 `-o` 落盘完整 JSON）。
 - **素体混池防护**：VRCSeeker 的 `clothing` 池混入部分 `オリジナル3Dモデル` 素体本体；`vrcseeker_client.py` 默认自动加量拉取并按标题预过滤，送入 `booth_fetch.py verify-ids` 后再按 BOOTH 官方 `category == "3Dキャラクター"` 彻底清零。
 
 ### 路 B：并发 BOOTH 原生检索与核验（`scripts/booth_fetch.py`）
@@ -22,7 +23,9 @@
 - **`discover`（眼瞳/妆容贴图检索 & 无 Key 降级主入口）**：
   - 默认 `hybrid` 时间窗口（`365d` 主池 + `30d` 新锐扫榜），支持 `7d/30d/180d/365d/all`，双轨素体召回（原生绑素体轨 + 无绑定 MochiFitter 广度轨）+ 6 线程并发核验（单槽位约 6–12 秒）。
   - 按 **大众稳妥 40% / 小众宝藏 40% / 新锐或跨素体惊喜 20%** 动态分桶（免费品单列 `free_items`），内置良品率底线（常规 `>= 150` 心；30 天新锐 `>= 5.0 心/天且 >= 40 心` 或 `>= 80 心`）与常青豁免（`>= 1500` 心原生老爆款），且保护主流桶不被刚上架的短时新品倒挂。
-- **`shop <subdomain> <query>`**：发现宝藏店铺后，带关键词定向扫店内同系列单品。
+- **`item <ids> --avatar <slug> --full-description --gallery-sheet <out.png>`**：核查入围单品完整日文说明（绕开 1200 字截断以查看部件表/Mesh 开关），并将该单品全部商品图渲染为带编号索引的图集 PNG，再配合 `download --indices 0,14,15`（单次支持最多 24 件）精准拉取干净配色图或部件拆解图。
+- **`shop <subdomain> <query> --fallback-list`**：发现宝藏店铺后带关键词定向扫店内同系列单品；加 `--fallback-list` 时，若关键词返回 0 条会自动回退拉取店铺首页全量商品列表供本地筛选。
+- 所有 `booth_fetch.py` 子命令均支持 `--summary` 紧凑终端输出；遇 BOOTH `HTTP 403` 人机验证时直接输出结构化 `cloudflare_challenge` 诊断 JSON。
 
 ## 2. 统一精排公式与防固化
 
