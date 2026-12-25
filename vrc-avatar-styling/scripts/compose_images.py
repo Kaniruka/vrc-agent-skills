@@ -115,24 +115,35 @@ def _load_lookboard_entries(args: argparse.Namespace) -> list[dict[str, str]]:
     return entries
 
 
-def cmd_lookboard(args: argparse.Namespace) -> dict[str, Any]:
-    entries = _load_lookboard_entries(args)
-    cols = max(1, min(int(args.cols), len(entries)))
-    rows = (len(entries) + cols - 1) // cols
-    thumb = max(64, int(args.thumb_size))
-    pad = 14
+def render_image_grid(
+    cards: list[dict[str, Any]],
+    out_path: Path,
+    *,
+    title: str,
+    cols: int = 4,
+    thumb_size: int = 260,
+    pad: int = 14,
+    show_index_badge: bool = True,
+) -> dict[str, Any]:
+    """Render a labeled PNG grid from pre-opened PIL images (`image` key) or file paths."""
+    if not cards:
+        return {"ok": False, "error": "no_images_to_render", "count": 0}
+
+    cols = max(1, min(int(cols), len(cards)))
+    rows = (len(cards) + cols - 1) // cols
+    thumb = max(64, int(thumb_size))
     header_h = 38
-    label_h = 46
+    has_sub = any(bool(c.get("subtitle")) for c in cards)
+    label_h = 46 if has_sub else 28
 
     w = cols * (thumb + pad) + pad
     h = header_h + rows * (thumb + label_h + pad) + pad
     sheet = Image.new("RGB", (w, h), (246, 248, 251))
     draw = ImageDraw.Draw(sheet)
 
-    title = _ascii_safe(args.title or f"BOOTH Lookboard ({len(entries)} items)", 72)
-    draw.text((pad, 12), title, fill=(22, 26, 34))
+    draw.text((pad, 12), _ascii_safe(title, 72), fill=(22, 26, 34))
 
-    for idx, entry in enumerate(entries, start=1):
+    for idx, card in enumerate(cards, start=1):
         r, c = divmod(idx - 1, cols)
         x = pad + c * (thumb + pad)
         y = header_h + r * (thumb + label_h + pad)
@@ -141,31 +152,51 @@ def cmd_lookboard(args: argparse.Namespace) -> dict[str, Any]:
             fill=(255, 255, 255),
             outline=(224, 228, 235),
         )
-        img_path = Path(entry["image"]).expanduser().resolve()
-        if img_path.is_file():
-            im = _open_rgb_white_bg(img_path)
-            im.thumbnail((thumb, thumb), Image.Resampling.LANCZOS)
-            sheet.paste(im, (x + (thumb - im.width) // 2, y + (thumb - im.height) // 2))
+        im_obj = card.get("pil_image")
+        if im_obj is None and card.get("image"):
+            img_path = Path(str(card["image"])).expanduser().resolve()
+            if img_path.is_file():
+                im_obj = _open_rgb_white_bg(img_path)
+
+        if im_obj is not None:
+            im_copy = im_obj.copy()
+            im_copy.thumbnail((thumb, thumb), Image.Resampling.LANCZOS)
+            sheet.paste(im_copy, (x + (thumb - im_copy.width) // 2, y + (thumb - im_copy.height) // 2))
         else:
-            draw.text((x + 10, y + thumb // 2 - 6), "IMAGE MISSING", fill=(180, 50, 50))
+            draw.text((x + 10, y + thumb // 2 - 6), "IMAGE UNAVAILABLE", fill=(180, 50, 50))
 
-        draw.rectangle([x, y, x + 34, y + 22], fill=(20, 24, 33))
-        draw.text((x + 7, y + 5), f"#{idx}", fill=(255, 255, 255))
-        draw.text((x + 6, y + thumb + 6), _ascii_safe(entry["label"], 32), fill=(20, 24, 33))
-        if entry["subtitle"]:
-            draw.text((x + 6, y + thumb + 24), _ascii_safe(entry["subtitle"], 34), fill=(75, 85, 105))
+        if show_index_badge:
+            badge = str(card.get("badge") or f"#{idx}")
+            bw = max(34, len(badge) * 7 + 14)
+            draw.rectangle([x, y, x + bw, y + 22], fill=(20, 24, 33))
+            draw.text((x + 7, y + 5), _ascii_safe(badge, 12), fill=(255, 255, 255))
 
-    out_path = Path(args.out).expanduser().resolve()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(out_path, format="PNG")
+        draw.text((x + 6, y + thumb + 6), _ascii_safe(str(card.get("label") or ""), 32), fill=(20, 24, 33))
+        if card.get("subtitle"):
+            draw.text((x + 6, y + thumb + 24), _ascii_safe(str(card["subtitle"]), 34), fill=(75, 85, 105))
+
+    resolved = out_path.expanduser().resolve()
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(resolved, format="PNG")
     return {
         "ok": True,
-        "path": str(out_path),
-        "uri": out_path.as_uri(),
+        "path": str(resolved),
+        "uri": resolved.as_uri(),
         "width": sheet.width,
         "height": sheet.height,
-        "count": len(entries),
+        "count": len(cards),
     }
+
+
+def cmd_lookboard(args: argparse.Namespace) -> dict[str, Any]:
+    entries = _load_lookboard_entries(args)
+    return render_image_grid(
+        entries,
+        Path(args.out),
+        title=args.title or f"BOOTH Lookboard ({len(entries)} items)",
+        cols=args.cols,
+        thumb_size=args.thumb_size,
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:

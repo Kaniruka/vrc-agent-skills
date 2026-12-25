@@ -23,10 +23,7 @@ def classify_http_error(exc: urllib.error.HTTPError) -> dict[str, Any]:
         cf_mitigated = str(headers.get("Cf-Mitigated") or headers.get("cf-mitigated") or "").strip().lower()
         cf_ray = str(headers.get("CF-RAY") or headers.get("cf-ray") or "").strip()
 
-    is_cloudflare = exc.code == 403 and (
-        "challenge" in cf_mitigated
-        or (bool(cf_ray) and str(headers.get("Server") or "").lower().startswith("cloudflare") if headers else False)
-    )
+    is_cloudflare = exc.code == 403 and "challenge" in cf_mitigated
     url = str(getattr(exc, "url", "") or "")
 
     if is_cloudflare:

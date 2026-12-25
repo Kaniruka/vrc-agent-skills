@@ -149,6 +149,25 @@ class TestVrcSeekerPointAndSummary(unittest.TestCase):
             # Summary stdout should not dump raw indented JSON braces
             self.assertNotIn('"vrcseeker_source"', out_text)
 
+    def test_health_summary_reports_auth_configured(self) -> None:
+        buf = io.StringIO()
+        argv = ["vrcseeker_client.py", "health", "--summary"]
+        fake_health = {
+            "ok": True,
+            "auth_configured": False,
+            "pools": {"clothing": {}, "hair": {}, "accessories": {}},
+        }
+        with (
+            mock.patch.object(sys, "argv", argv),
+            mock.patch.object(vc, "cmd_health", return_value=fake_health),
+            redirect_stdout(buf),
+        ):
+            rc = vc.main()
+
+        self.assertEqual(rc, 0)
+        out_text = buf.getvalue()
+        self.assertIn("auth_configured=False", out_text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -358,6 +358,46 @@ def cmd_image_url(args: argparse.Namespace) -> dict[str, Any]:
     return res
 
 
+def _normalize_parts_payload(
+    parts: list[dict[str, Any]],
+    *,
+    source_prefix: str,
+    top_k: int,
+    keep_avatars: bool,
+    default_pool: str = "clothing",
+) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], int]:
+    """Filter clothing avatar bases and normalize hits across a VRCSeeker `parts` list."""
+    slots: dict[str, list[dict[str, Any]]] = {"clothing": [], "hair": [], "accessories": []}
+    seen_by_slot: dict[str, set[str]] = {"clothing": set(), "hair": set(), "accessories": set()}
+    flat_items: list[dict[str, Any]] = []
+    seen_flat: set[str] = set()
+    total_dropped = 0
+
+    for part in parts:
+        pool = part.get("pool") or default_pool
+        tag_suffix = part.get("id") or pool if source_prefix == "vrcseeker_decompose" else pool
+        hits = part.get("hits") or part.get("items") or []
+        dropped = 0
+        if pool == "clothing" and not keep_avatars:
+            hits, dropped = filter_avatar_items(hits)
+            total_dropped += dropped
+        hits = normalize_for_booth_fetch(hits[:top_k], f"{source_prefix}:{tag_suffix}")
+        part["hits"] = hits
+        part["filtered_avatar_bases"] = dropped
+        for it in hits:
+            iid = str(it.get("item_id") or "")
+            if not iid:
+                continue
+            if iid not in seen_flat:
+                seen_flat.add(iid)
+                flat_items.append(it)
+            if pool in slots and iid not in seen_by_slot[pool]:
+                seen_by_slot[pool].add(iid)
+                slots[pool].append(it)
+
+    return flat_items, slots, total_dropped
+
+
 def cmd_decompose(args: argparse.Namespace) -> dict[str, Any]:
     api_key, mcp_url = get_config(args.env_file)
     b64 = encode_image_file(args.image)
@@ -371,31 +411,14 @@ def cmd_decompose(args: argparse.Namespace) -> dict[str, Any]:
         timeout=60.0,
     )
     if res.get("ok") and isinstance(res.get("parts"), list):
-        summary_by_slot: dict[str, list[dict[str, Any]]] = {"clothing": [], "hair": [], "accessories": []}
-        seen_by_slot: dict[str, set[str]] = {"clothing": set(), "hair": set(), "accessories": set()}
-        total_dropped = 0
-
-        for part in res["parts"]:
-            pool = part.get("pool") or "clothing"
-            pid = part.get("id") or pool
-            hits = part.get("hits") or part.get("items") or []
-            dropped = 0
-            if pool == "clothing" and not args.keep_avatars:
-                hits, dropped = filter_avatar_items(hits)
-                total_dropped += dropped
-            hits = normalize_for_booth_fetch(hits[: args.top_k], f"vrcseeker_decompose:{pid}")
-            part["hits"] = hits
-            part["filtered_avatar_bases"] = dropped
-
-            if pool in summary_by_slot:
-                for it in hits:
-                    iid = str(it.get("item_id") or "")
-                    if iid and iid not in seen_by_slot[pool]:
-                        seen_by_slot[pool].add(iid)
-                        summary_by_slot[pool].append(it)
-
+        _flat, slots, total_dropped = _normalize_parts_payload(
+            res["parts"],
+            source_prefix="vrcseeker_decompose",
+            top_k=args.top_k,
+            keep_avatars=args.keep_avatars,
+        )
         res["filtered_avatar_bases_total"] = total_dropped
-        res["slots"] = summary_by_slot
+        res["slots"] = slots
     return res
 
 
@@ -422,42 +445,45 @@ def cmd_point(args: argparse.Namespace) -> dict[str, Any]:
     if not res.get("ok"):
         return res
 
-    total_dropped = 0
-    flat_items: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
-    slots: dict[str, list[dict[str, Any]]] = {"clothing": [], "hair": [], "accessories": []}
-
     if isinstance(res.get("parts"), list):
-        for part in res["parts"]:
-            pool = part.get("pool") or args.pool
-            hits = part.get("hits") or part.get("items") or []
-            dropped = 0
-            if pool == "clothing" and not args.keep_avatars:
-                hits, dropped = filter_avatar_items(hits)
-                total_dropped += dropped
-            hits = normalize_for_booth_fetch(hits[: args.top_k], f"vrcseeker_point:{pool}")
-            part["hits"] = hits
-            part["filtered_avatar_bases"] = dropped
-            for it in hits:
-                iid = str(it.get("item_id") or "")
-                if iid and iid not in seen_ids:
-                    seen_ids.add(iid)
-                    flat_items.append(it)
-                    if pool in slots:
-                        slots[pool].append(it)
+        flat_items, slots, total_dropped = _normalize_parts_payload(
+            res["parts"],
+            source_prefix="vrcseeker_point",
+            top_k=args.top_k,
+            keep_avatars=args.keep_avatars,
+            default_pool=args.pool,
+        )
     elif isinstance(res.get("items"), list):
         items = res["items"]
+        total_dropped = 0
         if args.pool == "clothing" and not args.keep_avatars:
             items, total_dropped = filter_avatar_items(items)
         flat_items = normalize_for_booth_fetch(items[: args.top_k], f"vrcseeker_point:{args.pool}")
+        slots = {"clothing": [], "hair": [], "accessories": []}
         if args.pool in slots:
             slots[args.pool] = list(flat_items)
+    else:
+        flat_items = []
+        slots = {"clothing": [], "hair": [], "accessories": []}
+        total_dropped = 0
 
     res["items"] = flat_items
     res["slots"] = slots
     res["filtered_avatar_bases"] = total_dropped
     res["total"] = len(flat_items)
     return res
+
+
+def _format_hit_lines(items: list[dict[str, Any]]) -> list[str]:
+    out: list[str] = []
+    for idx, it in enumerate(items, start=1):
+        sim = it.get("similarity")
+        sim_s = f"{float(sim):.3f}" if isinstance(sim, (int, float)) else "-"
+        price = it.get("price")
+        price_s = f"JPY {price}" if price is not None else "-"
+        title = str(it.get("title") or it.get("name") or "")[:60]
+        out.append(f"  {idx:02d}. {it.get('item_id')} | sim={sim_s} | {price_s} | {title}")
+    return out
 
 
 def format_summary(command: str, result: dict[str, Any]) -> str:
@@ -468,7 +494,10 @@ def format_summary(command: str, result: dict[str, Any]) -> str:
     lines: list[str] = []
     if command == "health":
         pools = result.get("pools") or result.get("health") or {}
-        lines.append(f"[health] ok=True auth={result.get('authenticated')} pools={list(pools.keys()) if isinstance(pools, dict) else pools}")
+        lines.append(
+            f"[health] ok=True auth_configured={result.get('auth_configured')} "
+            f"pools={list(pools.keys()) if isinstance(pools, dict) else pools}"
+        )
         return "\n".join(lines)
 
     if isinstance(result.get("slots"), dict) and command == "decompose":
@@ -480,13 +509,7 @@ def format_summary(command: str, result: dict[str, Any]) -> str:
             if not items:
                 continue
             lines.append(f"  -- {slot_name} ({len(items)}) --")
-            for idx, it in enumerate(items, start=1):
-                sim = it.get("similarity")
-                sim_s = f"{float(sim):.3f}" if isinstance(sim, (int, float)) else "-"
-                price = it.get("price")
-                price_s = f"JPY {price}" if price is not None else "-"
-                title = str(it.get("title") or it.get("name") or "")[:60]
-                lines.append(f"  {idx:02d}. {it.get('item_id')} | sim={sim_s} | {price_s} | {title}")
+            lines.extend(_format_hit_lines(items))
         return "\n".join(lines)
 
     items = result.get("items") if isinstance(result.get("items"), list) else []
@@ -497,13 +520,7 @@ def format_summary(command: str, result: dict[str, Any]) -> str:
     if "filtered_avatar_bases" in result:
         hdr += f" filtered_avatars={result['filtered_avatar_bases']}"
     lines.append(hdr)
-    for idx, it in enumerate(items, start=1):
-        sim = it.get("similarity")
-        sim_s = f"{float(sim):.3f}" if isinstance(sim, (int, float)) else "-"
-        price = it.get("price")
-        price_s = f"JPY {price}" if price is not None else "-"
-        title = str(it.get("title") or it.get("name") or "")[:60]
-        lines.append(f"  {idx:02d}. {it.get('item_id')} | sim={sim_s} | {price_s} | {title}")
+    lines.extend(_format_hit_lines(items))
     return "\n".join(lines)
 
 

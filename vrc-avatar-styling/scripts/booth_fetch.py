@@ -45,7 +45,7 @@ DEFAULT_VERIFY_WORKERS = 6
 
 ALLOWED_IMAGE_HOSTS = ("booth.pximg.net",)
 MAX_DOWNLOAD_ITEMS = 24
-MAX_IMAGES_PER_ITEM = 20
+MAX_IMAGES_PER_ITEM = 10
 MAX_IMAGE_BYTES = 15 * 1024 * 1024  # 15 MB per image
 MAX_HARD_PAGES = 5
 NARROW_QUERY_THRESHOLD = 30
@@ -605,6 +605,7 @@ def clean_item_json(
     target_avatar: str | None = None,
     *,
     full_description: bool = False,
+    all_images: bool = False,
 ) -> dict[str, Any]:
     """Normalize BOOTH /ja/items/{id}.json into a compact, agent-friendly record."""
     item_id = str(data.get("id", ""))
@@ -628,8 +629,9 @@ def clean_item_json(
     if base_price is not None and not prices:
         prices.append(base_price)
 
+    raw_images = data.get("images") or []
     images = []
-    for img in (data.get("images") or [])[:5]:
+    for img in raw_images if all_images else raw_images[:5]:
         if isinstance(img, dict):
             url = img.get("original") or img.get("resized")
             if url:
@@ -835,10 +837,16 @@ def fetch_item_meta(
     target_avatar: str | None = None,
     *,
     full_description: bool = False,
+    all_images: bool = False,
 ) -> dict[str, Any]:
     url = f"https://booth.pm/ja/items/{item_id}.json"
     payload = json.loads(http_get(url, cookie_header=cookie_header))
-    return clean_item_json(payload, target_avatar=target_avatar, full_description=full_description)
+    return clean_item_json(
+        payload,
+        target_avatar=target_avatar,
+        full_description=full_description,
+        all_images=all_images,
+    )
 
 
 def fetch_items_concurrent(
@@ -848,6 +856,7 @@ def fetch_items_concurrent(
     max_workers: int = DEFAULT_VERIFY_WORKERS,
     *,
     full_description: bool = False,
+    all_images: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Fetch and clean multiple BOOTH item JSONs concurrently while preserving input order."""
     if not item_ids:
@@ -864,6 +873,7 @@ def fetch_items_concurrent(
                     cookie_header=cookie_header,
                     target_avatar=target_avatar,
                     full_description=full_description,
+                    all_images=all_images,
                 ),
                 None,
             )
@@ -1205,7 +1215,8 @@ def render_gallery_sheet(
     thumb_size: int = 240,
 ) -> dict[str, Any]:
     """Render all product images of one or more BOOTH items into a numbered PNG gallery sheet."""
-    from PIL import Image, ImageDraw
+    from PIL import Image
+    from compose_images import render_image_grid
 
     entries: list[tuple[str, int, str]] = []
     for item in items:
@@ -1227,42 +1238,25 @@ def render_gallery_sheet(
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         imgs = list(ex.map(_dl, entries))
 
-    cols = max(1, min(cols, len(entries)))
-    rows = (len(entries) + cols - 1) // cols
-    pad = 12
-    header_h = 34
-    label_h = 26
-    w = cols * (thumb_size + pad) + pad
-    h = header_h + rows * (thumb_size + label_h + pad) + pad
-    sheet = Image.new("RGB", (w, h), (246, 248, 251))
-    draw = ImageDraw.Draw(sheet)
-
+    cards = [
+        {
+            "pil_image": im,
+            "badge": f"#{img_idx}",
+            "label": f"{iid}_{img_idx} (idx #{img_idx})",
+        }
+        for (iid, img_idx, _url), im in zip(entries, imgs)
+    ]
     item_ids_str = ",".join(str(it.get("id") or "?") for it in items[:4])
-    draw.text((pad, 10), f"BOOTH Gallery Sheet [{item_ids_str}] ({len(entries)} images)", fill=(22, 26, 34))
-
-    for pos, ((iid, img_idx, _url), im) in enumerate(zip(entries, imgs)):
-        r, c = divmod(pos, cols)
-        x = pad + c * (thumb_size + pad)
-        y = header_h + r * (thumb_size + label_h + pad)
-        draw.rectangle([x - 2, y - 2, x + thumb_size + 2, y + thumb_size + label_h], fill=(255, 255, 255), outline=(224, 228, 235))
-        if im is not None:
-            im_copy = im.copy()
-            im_copy.thumbnail((thumb_size, thumb_size), Image.Resampling.LANCZOS)
-            sheet.paste(im_copy, (x + (thumb_size - im_copy.width) // 2, y + (thumb_size - im_copy.height) // 2))
-        else:
-            draw.text((x + 10, y + thumb_size // 2 - 6), "IMAGE UNAVAILABLE", fill=(180, 50, 50))
-        draw.text((x + 6, y + thumb_size + 6), f"{iid}_{img_idx} (idx #{img_idx})", fill=(20, 24, 33))
-
-    resolved = out_path.expanduser().resolve()
-    resolved.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(resolved, format="PNG")
-    return {
-        "ok": True,
-        "path": str(resolved),
-        "uri": resolved.as_uri(),
-        "count": len(entries),
-        "indices": [{"item_id": iid, "index": idx} for iid, idx, _ in entries],
-    }
+    res = render_image_grid(
+        cards,
+        out_path,
+        title=f"BOOTH Gallery Sheet [{item_ids_str}] ({len(entries)} images)",
+        cols=cols,
+        thumb_size=thumb_size,
+        pad=12,
+    )
+    res["indices"] = [{"item_id": iid, "index": idx} for iid, idx, _ in entries]
+    return res
 
 
 def cmd_item(args: argparse.Namespace) -> dict[str, Any]:
@@ -1279,15 +1273,16 @@ def cmd_item(args: argparse.Namespace) -> dict[str, Any]:
         if item_id not in seen:
             seen.add(item_id)
             ids.append(item_id)
+    gallery_out = getattr(args, "gallery_sheet", None)
     results, fetch_errs = fetch_items_concurrent(
         ids,
         cookie_header=cookie_header,
         target_avatar=args.avatar,
         full_description=bool(getattr(args, "full_description", False)),
+        all_images=bool(gallery_out),
     )
     errors.extend(fetch_errs)
     out: dict[str, Any] = {"items": results, "errors": errors}
-    gallery_out = getattr(args, "gallery_sheet", None)
     if gallery_out and results:
         out["gallery_sheet"] = render_gallery_sheet(results, Path(gallery_out))
     return out
@@ -1331,7 +1326,12 @@ def cmd_download(args: argparse.Namespace) -> dict[str, Any]:
         try:
             payload = json.loads(http_get(meta_url, cookie_header=cookie_header))
         except urllib.error.HTTPError as exc:
-            entry["errors"].append(classify_http_error(exc))
+            diag = classify_http_error(exc)
+            if diag["error"] == "cloudflare_challenge":
+                entry["cloudflare_challenge"] = True
+                entry["errors"].append(f"metadata cloudflare_challenge (HTTP {exc.code}): {diag.get('hint', '')}")
+            else:
+                entry["errors"].append(f"metadata HTTP {exc.code}: {exc.reason}")
             manifest_items.append(entry)
             continue
         except Exception as exc:

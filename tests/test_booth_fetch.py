@@ -24,7 +24,7 @@ def _make_png_bytes(color: tuple[int, int, int]) -> bytes:
     return buf.getvalue()
 
 
-def _sample_booth_raw_item(item_id: str = "6351850", desc_len: int = 2000) -> dict:
+def _sample_booth_raw_item(item_id: str = "6351850", desc_len: int = 2000, num_images: int = 12) -> dict:
     tail_marker = "INCLUDED_PARTS: skirt_alpha_mask, bell_mesh"
     body = ("テスト説明文" * 400)[: max(0, desc_len - len(tail_marker))] + tail_marker
     return {
@@ -44,7 +44,7 @@ def _sample_booth_raw_item(item_id: str = "6351850", desc_len: int = 2000) -> di
         "tags": [{"name": "VRChat"}, {"name": "マヌカ"}],
         "images": [
             {"original": f"https://booth.pximg.net/test/{item_id}_{i}.png"}
-            for i in range(4)
+            for i in range(num_images)
         ],
         "description": body,
     }
@@ -117,7 +117,8 @@ class TestBoothFetchUpgrades(unittest.TestCase):
             self.assertIn("INCLUDED_PARTS: skirt_alpha_mask, bell_mesh", item["description"])
 
             self.assertTrue(sheet_path.is_file())
-            self.assertEqual(res["gallery_sheet"]["count"], 4)
+            self.assertEqual(res["gallery_sheet"]["count"], 12)
+            self.assertEqual(res["gallery_sheet"]["indices"][-1]["index"], 11)
             with Image.open(sheet_path) as im:
                 self.assertGreater(im.width, 200)
                 self.assertGreater(im.height, 200)

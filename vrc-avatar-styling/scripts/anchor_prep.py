@@ -215,47 +215,43 @@ def main() -> int:
         return 0
 
     cache_root = Path(args.cache_dir).expanduser().resolve()
-    try:
-        if args.slug:
-            slug, entry = resolve_slug(anchors, args.slug)
-            if entry is None:
-                if not args.booth_id:
-                    print(json.dumps({
-                        "ok": False,
-                        "error": "unknown_slug",
-                        "message": f"'{args.slug}' not found in anchor_index.json. Pass --booth-id <id> to fetch on demand.",
-                    }, ensure_ascii=False, indent=2))
-                    return 1
-                slug = args.slug.strip().lower()
-                entry = {
-                    "booth_id": str(args.booth_id),
-                    "full_body_image_index": args.full_idx,
-                    "full_body_crop_box": None,
-                    "face_image_index": args.face_idx,
-                    "face_tier": "ad_hoc",
-                    "face_has_text": True,
-                    "notes": "Ad-hoc on-demand anchor; visually inspect before Anchored Dressing.",
-                }
-            res = prepare_avatar(slug, entry, cache_root, force=args.force)
-            print(json.dumps(res, ensure_ascii=False, indent=2))
-            return 0 if res.get("ok") else 1
+    def _ad_hoc_entry(booth_id: str) -> dict[str, Any]:
+        return {
+            "booth_id": str(booth_id),
+            "full_body_image_index": args.full_idx,
+            "full_body_crop_box": None,
+            "face_image_index": args.face_idx,
+            "face_tier": "ad_hoc",
+            "face_has_text": True,
+            "notes": "Ad-hoc on-demand anchor; visually inspect before Anchored Dressing.",
+        }
 
-        if args.booth_id:
-            slug = f"booth_{args.booth_id}"
-            entry = {
-                "booth_id": str(args.booth_id),
-                "full_body_image_index": args.full_idx,
-                "full_body_crop_box": None,
-                "face_image_index": args.face_idx,
-                "face_tier": "ad_hoc",
-                "face_has_text": True,
-            }
+    slug: str | None = None
+    entry: dict[str, Any] | None = None
+    if args.slug:
+        slug, entry = resolve_slug(anchors, args.slug)
+        if entry is None:
+            if not args.booth_id:
+                print(json.dumps({
+                    "ok": False,
+                    "error": "unknown_slug",
+                    "message": f"'{args.slug}' not found in anchor_index.json. Pass --booth-id <id> to fetch on demand.",
+                }, ensure_ascii=False, indent=2))
+                return 1
+            slug = args.slug.strip().lower()
+            entry = _ad_hoc_entry(args.booth_id)
+    elif args.booth_id:
+        slug = f"booth_{args.booth_id}"
+        entry = _ad_hoc_entry(args.booth_id)
+
+    if slug and entry is not None:
+        try:
             res = prepare_avatar(slug, entry, cache_root, force=args.force)
-            print(json.dumps(res, ensure_ascii=False, indent=2))
-            return 0 if res.get("ok") else 1
-    except urllib.error.HTTPError as exc:
-        print(json.dumps(classify_http_error(exc), ensure_ascii=False, indent=2))
-        return 1
+        except urllib.error.HTTPError as exc:
+            print(json.dumps(classify_http_error(exc), ensure_ascii=False, indent=2))
+            return 1
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
 
     p.print_help()
     return 1
