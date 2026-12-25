@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.local
+*.env
+
+# Local caches and temp outputs
+.cache/
+**/.cache/
+tmp/
+**/tmp/
+
+# Local IDE/agent skill junction mirror
+.agents/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/

@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "updated_at": "YYYY-MM-DD",
+  "owned_avatars": [],
+  "favorite_shops": [],
+  "shops": {},
+  "blacklist_shops": [],
+  "blacklist_items": [],
+  "seen_items": {},
+  "items": [],
+  "_example_entry": {
+    "owned_avatar": {
+      "name": "ExampleAvatar",
+      "jp_name": "サンプル素体",
+      "booth_id": "1234567",
+      "notes": ""
+    },
+    "shop_graph_node": {
+      "example-shop": {
+        "shop_name": "ExampleShop",
+        "shop_url": "https://example-shop.booth.pm/",
+        "tier": "niche_gem",
+        "style_tags": ["dress", "classical", "gothic"],
+        "avg_quality_score": 0.85,
+        "related_shops": ["another-gem-shop"],
+        "last_crawled_at": "YYYY-MM-DD",
+        "notes": ""
+      }
+    },
+    "seen_item": {
+      "1234567": {
+        "last_shown_at": "YYYY-MM-DD",
+        "times_shown": 1,
+        "status": "seen"
+      }
+    },
+    "item": {
+      "booth_id": "1234567",
+      "name_cn": "示例服装",
+      "name_jp": "サンプル衣装",
+      "slot": "outfit",
+      "shop_name": "ExampleShop",
+      "price_jpy": 1500,
+      "wish_lists_count": 320,
+      "published_at": "2026-08-15T12:00:00+09:00",
+      "status": "approved",
+      "compat_tier": "native",
+      "tags": ["lilToon", "MA"],
+      "notes": ""
+    }
+  }
+}

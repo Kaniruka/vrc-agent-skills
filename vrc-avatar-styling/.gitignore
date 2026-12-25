@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.local
+*.env
+
+# Local runtime caches (downloaded anchors, contact sheets, temp downloads)
+.cache/
+tmp/
+assets/anchors/*/raw/
+assets/anchors/*/front_face.png
+assets/anchors/*/front_full.png
+assets/anchors/raw_manifest.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/

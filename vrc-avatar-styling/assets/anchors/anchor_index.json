@@ -1,0 +1,978 @@
+{
+  "schema_version": 2,
+  "updated_at": "2026-12-24",
+  "description": "Single Source of Truth for 39 VRChat female anime humanoid bases. Anchors are fetched and single-figure cropped on demand into .cache/anchors/<slug>/ by scripts/anchor_prep.py.",
+  "anchors": {
+    "manuka": {
+      "booth_id": "5058077",
+      "aliases": [
+        "マヌカ",
+        "Manuka"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.35,
+        0.04,
+        0.65,
+        0.96
+      ],
+      "face_image_index": null,
+      "face_crop_from_index": 1,
+      "face_crop_box": [
+        0.36,
+        0.06,
+        0.62,
+        0.3
+      ],
+      "avoid_image_indices": [
+        0,
+        3,
+        4
+      ],
+      "face_tier": "tier3_crop_fallback",
+      "face_has_text": false,
+      "notes": "3套服装并排无字正面全身3D渲染（推荐取中位常态服装）；_0为带字封面，_3为表情九宫格，_4为AFK宣传图。"
+    },
+    "shinano": {
+      "booth_id": "6106863",
+      "aliases": [
+        "しなの",
+        "Shinano"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        1,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底正背面全身（默认针织毛衣造型），仅右下角有PONDEROO水印与极小角标；_3/_4为换装正背面可选，_0/_5含文字或表情网格。"
+    },
+    "milltina": {
+      "booth_id": "6538026",
+      "aliases": [
+        "ミルティナ",
+        "Milltina"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        4
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "纯净浅灰底无字正背面全身（默认女仆装）；_3为恶魔角变体半身（左下有水印）。"
+    },
+    "selestia": {
+      "booth_id": "4035411",
+      "aliases": [
+        "セレスティア",
+        "Selestia"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 1,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        0,
+        4,
+        5
+      ],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "双锚点均无字纯净：_2为正背面全身，_1为单人无字正面半身特写。"
+    },
+    "chocolat": {
+      "booth_id": "6405390",
+      "aliases": [
+        "ショコラ",
+        "Chocolat"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身；_0为带字封面，_2/_3为表情网格，_5为AFK宣传图。"
+    },
+    "rurune": {
+      "booth_id": "5957830",
+      "aliases": [
+        "ルルネ",
+        "Rurune"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "浅蓝底正背面全身（默认外套），边缘有极细SHARK/IKUSIA角标；_3为脱外套正背面可选。"
+    },
+    "airi": {
+      "booth_id": "6082686",
+      "aliases": [
+        "愛莉",
+        "Airi"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "无字双人并排正面全身（左为默认服装，右为内衣素体）；推荐生图时取左侧服装造型。"
+    },
+    "chiffon": {
+      "booth_id": "5354471",
+      "aliases": [
+        "シフォン",
+        "Chiffon"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身；_0为带字封面，_3/_4/_5为表情与形态键宣传图。"
+    },
+    "moe": {
+      "booth_id": "4667400",
+      "aliases": [
+        "萌",
+        "Moe"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.33,
+        0.02,
+        0.66,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "3形态并排无字正面全身（左外套、中常服、右内衣），推荐取中位常服；_2为三色变体全身。"
+    },
+    "kikyo": {
+      "booth_id": "3681787",
+      "aliases": [
+        "桔梗",
+        "Kikyo"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.33,
+        0.04,
+        0.66,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        1,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "深色底3套服装并排正面全身，左上含Costume水印与右下PONDEROO标（推荐取中位造型）；_5为玩家改模示例严禁作锚点。"
+    },
+    "sio": {
+      "booth_id": "5650156",
+      "aliases": [
+        "しお",
+        "Sio"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": null,
+      "face_crop_from_index": 4,
+      "face_crop_box": [
+        0.54,
+        0.04,
+        0.9,
+        0.42
+      ],
+      "avoid_image_indices": [
+        0,
+        2,
+        5
+      ],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "白底正背面全身，仅左上/右下有极小店铺字标；面部锚点从_4右侧清晰半身裁切。"
+    },
+    "milfy": {
+      "booth_id": "6571299",
+      "aliases": [
+        "ミルフィ",
+        "Milfy"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底正背面全身（默认外套），中上方有Milfy Plusone水印；_2为脱外套版可选。"
+    },
+    "lime": {
+      "booth_id": "4876459",
+      "aliases": [
+        "ライム",
+        "Lime"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        4
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身；_0为带字封面，_2/_3/_4为表情与形态键网格。"
+    },
+    "kipfel": {
+      "booth_id": "5813187",
+      "aliases": [
+        "キプフェル",
+        "Kipfel"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        4
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "绿底正背面全身（豆豆系三头身），仅白边底部有极小作者署名，人物主体无遮挡。"
+    },
+    "lumina": {
+      "booth_id": "7502898",
+      "aliases": [
+        "ルミナ",
+        "Lumina"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": null,
+      "face_crop_from_index": 4,
+      "face_crop_box": [
+        0.26,
+        0.02,
+        0.66,
+        0.38
+      ],
+      "avoid_image_indices": [
+        0
+      ],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "白底正背面全身，右侧边缘有竖排系列字标；面部锚点从_4单人半身图裁切，清晰度极高。"
+    },
+    "eku": {
+      "booth_id": "7328764",
+      "aliases": [
+        "エク",
+        "Eku"
+      ],
+      "full_body_image_index": 3,
+      "full_body_crop_box": [
+        0.48,
+        0.02,
+        0.98,
+        0.98
+      ],
+      "face_image_index": 1,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        0,
+        2
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底双造型正面全身，左上含COSTUME角标与小字注释；_4为大衣版正面全身可选。"
+    },
+    "mamehinata": {
+      "booth_id": "4340548",
+      "aliases": [
+        "まめひなた",
+        "Mamehinata"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "黄底正背面全身（豆豆系三头身），仅底部白边有极小作者署名，人物主体无遮挡。"
+    },
+    "mizuki": {
+      "booth_id": "5132797",
+      "aliases": [
+        "瑞希",
+        "Mizuki"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        1,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "浅蓝底无字正背面全身；_1为跪姿侧身，_4/_5为表情与菜单机关宣传图。"
+    },
+    "mayo": {
+      "booth_id": "8122803",
+      "aliases": [
+        "まよ",
+        "Mayo"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底正背面全身，仅四角有极小店铺字标；_2为耳朵切换宣传图，_5为表情网格。"
+    },
+    "maya": {
+      "booth_id": "3390957",
+      "aliases": [
+        "舞夜",
+        "Maya"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身（默认魔女帽造型）；_0为带字封面，_3为表情网格。"
+    },
+    "kumaly": {
+      "booth_id": "7928592",
+      "aliases": [
+        "ひきくまりのクマリ",
+        "Kumaly"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.33,
+        0.02,
+        0.66,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "3形态并排无字正面全身（左内衣、中外套、右洋装），推荐取中位或右侧服装造型。"
+    },
+    "karin": {
+      "booth_id": "3470989",
+      "aliases": [
+        "カリン",
+        "Karin"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身；_0为带字封面，_3/_4/_5为表情与形态键网格。"
+    },
+    "plum": {
+      "booth_id": "7770415",
+      "aliases": [
+        "プラム",
+        "Plum"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身（默认粉发女仆装）；_4为异色变体，_5为跨素体换装宣传图。"
+    },
+    "salt": {
+      "booth_id": "8962830",
+      "aliases": [
+        "ソルト",
+        "Salt"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.48,
+        0.02,
+        0.98,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身（默认蓝灰发，正面为坐姿，头身比与服装清晰）；_4右侧为棕发异色站姿全身。"
+    },
+    "ichigo": {
+      "booth_id": "7328789",
+      "aliases": [
+        "イチゴ",
+        "Ichigo"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底正背面全身，仅两人物中间有极小面数标注Δ108,083；_3/_4/_5为表情、T恤与贴纸宣传图。"
+    },
+    "lapwing": {
+      "booth_id": "4993931",
+      "aliases": [
+        "Lapwing"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": null,
+      "face_image_index": 5,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        0
+      ],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "标杆级单人三锚点：_1单人无字正面全身、_2单人无字背面全身、_5单人无字半身特写；_3/_4为脱外套单人正背面。"
+    },
+    "marycia": {
+      "booth_id": "6305948",
+      "aliases": [
+        "マリシア",
+        "Marycia"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": null,
+      "face_crop_from_index": 1,
+      "face_crop_box": [
+        0.48,
+        0.04,
+        0.98,
+        0.62
+      ],
+      "avoid_image_indices": [
+        0,
+        4,
+        5
+      ],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "白底正背面全身（默认棕发），仅框线左上角标Default与底部小署名；面部从_1右侧高清半身裁切。"
+    },
+    "mafuyu": {
+      "booth_id": "5007531",
+      "aliases": [
+        "真冬",
+        "Mafuyu"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "浅蓝条纹底正背面全身，左侧有竖排Mafuyu字标但未遮挡人物；_3/_4含说明文字。"
+    },
+    "ramune": {
+      "booth_id": "7699667",
+      "aliases": [
+        "ラムネ",
+        "Ramune"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": null,
+      "face_crop_from_index": 1,
+      "face_crop_box": [
+        0.2,
+        0.1,
+        0.44,
+        0.34
+      ],
+      "avoid_image_indices": [
+        0,
+        4,
+        5
+      ],
+      "face_tier": "tier3_crop_fallback",
+      "face_has_text": false,
+      "notes": "正背面全身（默认FULL LOOK），顶部有极小角色Logo与标签；_2为脱外套正背面可选。"
+    },
+    "kaguya": {
+      "booth_id": "8562330",
+      "aliases": [
+        "輝夜",
+        "Kaguya"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        1,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底正背面全身（默认外套），仅左上角标Outer on与右下IKUSIA水印；_3为脱外套版可选。"
+    },
+    "misaki": {
+      "booth_id": "8325804",
+      "aliases": [
+        "海咲",
+        "Misaki"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底正背面全身，仅左上/右下边缘有轻微水印；_2为无外套版可选。"
+    },
+    "nemesis": {
+      "booth_id": "5986971",
+      "aliases": [
+        "ネメシス",
+        "Nemesis"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "无字正背面全身（默认白连衣裙）；_4/_5为2D纸片DLC宣传图严禁使用。"
+    },
+    "nagi": {
+      "booth_id": "5345398",
+      "aliases": [
+        "凪",
+        "Nagi"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.33,
+        0.02,
+        0.67,
+        0.98
+      ],
+      "face_image_index": 1,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        0,
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "双锚点均无字纯净：_2为3形态并排正面全身（推荐取左/中位毛衣造型），_1为单人无字正面半身。"
+    },
+    "cian": {
+      "booth_id": "5482062",
+      "aliases": [
+        "シアン",
+        "Cian"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.48,
+        0.02,
+        0.98,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底双造型正面全身，顶部与右侧边缘有Costume装饰字标，主体清晰。"
+    },
+    "rinasciita": {
+      "booth_id": "7475899",
+      "aliases": [
+        "リナシータ",
+        "Rinasciita"
+      ],
+      "full_body_image_index": 2,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        1,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底花卉边框正背面全身，仅左上/右下角有FRONT/BACK小字。"
+    },
+    "soraha": {
+      "booth_id": "4208278",
+      "aliases": [
+        "ソラハ",
+        "Soraha"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        3,
+        4,
+        5
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "白底无字正背面全身；_5为利用规约条款图严禁作参考。"
+    },
+    "shuan": {
+      "booth_id": "6669962",
+      "aliases": [
+        "しゅあん",
+        "Shuan"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": null,
+      "face_crop_from_index": 1,
+      "face_crop_box": [
+        0.16,
+        0.06,
+        0.42,
+        0.32
+      ],
+      "avoid_image_indices": [
+        0,
+        5
+      ],
+      "face_tier": "tier3_crop_fallback",
+      "face_has_text": false,
+      "notes": "白底正背面全身（默认外套），仅底角有极小水印；_2/_3为敞开/无外套正背面可选。"
+    },
+    "usasaki": {
+      "booth_id": "3550881",
+      "aliases": [
+        "うささき",
+        "Usasaki"
+      ],
+      "full_body_image_index": 1,
+      "full_body_crop_box": [
+        0.02,
+        0.02,
+        0.52,
+        0.98
+      ],
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [
+        2,
+        3,
+        4
+      ],
+      "face_tier": "tier2_hd_cover",
+      "face_has_text": true,
+      "notes": "灰蓝底正背面全身（豆豆系三头身），仅左右边缘有竖排FRONT/BACK小字。"
+    },
+    "zome": {
+      "booth_id": "4118550",
+      "aliases": [
+        "ゾメ",
+        "Zome"
+      ],
+      "full_body_image_index": 3,
+      "full_body_crop_box": null,
+      "face_image_index": 0,
+      "face_crop_from_index": null,
+      "face_crop_box": null,
+      "avoid_image_indices": [],
+      "face_tier": "tier1_clean",
+      "face_has_text": false,
+      "notes": "标杆级全无字三锚点：_3单人无字正面全身（无头饰更利发型替换）、_0单人无字正面半身、_2含头饰正背面全身。"
+    }
+  }
+}

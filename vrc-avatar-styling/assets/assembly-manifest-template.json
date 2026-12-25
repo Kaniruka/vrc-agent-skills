@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "generated_at": "YYYY-MM-DD",
+  "persona_title": "manuka_mizuiro_jirai",
+  "avatar_base": {
+    "slug": "manuka",
+    "jp_name": "マヌカ",
+    "booth_id": "5058077"
+  },
+  "estimated_total_jpy": 0,
+  "assets": [
+    {
+      "slot": "outfit",
+      "booth_id": "0000000",
+      "name_jp": "サンプル衣装",
+      "shop_name": "ExampleShop",
+      "url": "https://booth.pm/ja/items/0000000",
+      "purchase_variation": "Manuka対応版",
+      "price_jpy": 1500,
+      "fit_method": "native",
+      "mochifitter_source_avatar": null,
+      "shader_hints": ["lilToon"],
+      "recolor_files": ["PSD", "Mask"],
+      "modular_avatar": true,
+      "target_color_hex": "#A9D6F5",
+      "notes": ""
+    }
+  ],
+  "eye_setup": {
+    "mode": "path_a_booth_texture",
+    "heterochromia": true,
+    "left_eye_hex": "#E03A5C",
+    "right_eye_hex": "#6BC8F5",
+    "notes": "Split left/right iris materials in Unity using two colors from the multi-color BOOTH eye pack."
+  },
+  "unity_assembly_notes": {
+    "hide_base_meshes": ["default_outfit", "default_hair"],
+    "shader_target": "lilToon",
+    "physbone_checks": ["Check twintail colliders against jacket collar and back ribbon"]
+  }
+}
