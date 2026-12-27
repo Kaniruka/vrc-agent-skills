@@ -11,7 +11,7 @@ from unittest import mock
 
 from PIL import Image
 
-SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "vrc-avatar-styling" / "scripts"
+SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "skills" / "vrc-avatar-styling" / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 

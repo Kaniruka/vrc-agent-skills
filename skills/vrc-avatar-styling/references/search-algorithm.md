@@ -1,6 +1,6 @@
 # VRCSeeker × BOOTH 双引擎检索、并发核验与视觉排雷规范
 
-本规范定义 `vrc-avatar-styling` 的商品召回、并发核验、排序与视觉质检机制，替代旧版低效串行抓包与已废弃的静态 HTML 2-Hop 跨店爬虫（见 `docs/adr/0004`、`docs/adr/0005`）。
+本规范定义 `vrc-avatar-styling` 的商品召回、并发核验、排序与视觉质检机制，替代旧版低效串行抓包与已废弃的静态 HTML 2-Hop 跨店爬虫（见 `docs/vrc-avatar-styling/adr/0004`、`docs/vrc-avatar-styling/adr/0005`）。
 
 ## 1. 检索架构：VRCSeeker 视觉/语义路 + BOOTH 并发词法路
 
