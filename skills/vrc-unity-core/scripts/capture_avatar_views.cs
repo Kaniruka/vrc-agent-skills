@@ -23,15 +23,47 @@ string outDir = System.IO.Path.Combine(projectRoot, @"_预览输出\avatar_3view
 System.IO.Directory.CreateDirectory(outDir);
 
 // Optional: if an MA isDefault=true outfit is inactive in Editor scene, temporarily enable it here and restore in finally
-UnityEngine.Transform tempOutfit = null; // e.g., avatar.transform.Find("MellowKnit_Shinano 01");
+UnityEngine.Transform tempOutfit = null; // e.g., avatar.transform.Find("Outfit_Default");
 bool prevOutfitActive = tempOutfit != null ? tempOutfit.gameObject.activeSelf : false;
+
+// Optional: part names to temporarily hide for unobstructed isolation shots (e.g., new string[] { "Side Hair", "Scarf" })
+string[] tempHidePartNames = new string[0];
+var hiddenOtherRoots = new System.Collections.Generic.List<UnityEngine.GameObject>();
+var hiddenParts = new System.Collections.Generic.List<UnityEngine.GameObject>();
 
 UnityEngine.GameObject camGo = null;
 UnityEngine.RenderTexture rt = null;
 
 try
 {
+    // Hide all other active non-light scene roots so overlapping avatars/previews at origin never occlude views
+    for (int i = 0; i < roots.Length; i++)
+    {
+        var r = roots[i];
+        if (r == avatar || !r.activeSelf) continue;
+        if (r.GetComponentInChildren<UnityEngine.Light>(true) != null) continue;
+        r.SetActive(false);
+        hiddenOtherRoots.Add(r);
+    }
+
     if (tempOutfit != null) tempOutfit.gameObject.SetActive(true);
+
+    if (tempHidePartNames.Length > 0)
+    {
+        foreach (UnityEngine.Transform t in avatar.GetComponentsInChildren<UnityEngine.Transform>(true))
+        {
+            if (!t.gameObject.activeSelf) continue;
+            for (int k = 0; k < tempHidePartNames.Length; k++)
+            {
+                if (t.name == tempHidePartNames[k])
+                {
+                    t.gameObject.SetActive(false);
+                    hiddenParts.Add(t.gameObject);
+                    break;
+                }
+            }
+        }
+    }
 
     // Frame using Humanoid Head bone (or fallback to transform.position + 1.25m)
     UnityEngine.Transform headBone = null;
@@ -101,7 +133,15 @@ try
 }
 finally
 {
+    for (int i = hiddenParts.Count - 1; i >= 0; i--)
+    {
+        if (hiddenParts[i] != null) hiddenParts[i].SetActive(true);
+    }
     if (tempOutfit != null) tempOutfit.gameObject.SetActive(prevOutfitActive);
+    for (int i = 0; i < hiddenOtherRoots.Count; i++)
+    {
+        if (hiddenOtherRoots[i] != null) hiddenOtherRoots[i].SetActive(true);
+    }
     if (camGo != null)
     {
         var c = camGo.GetComponent<UnityEngine.Camera>();

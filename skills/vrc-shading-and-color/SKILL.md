@@ -11,7 +11,7 @@ description: VRChat lilToon 皮肤质感、头颈接缝渐隐、360° 光照与 
 
 - **lilToon 皮肤基线、3D 头颈距离渐隐遮罩、360° 顶光与 `Light Limit Changer`、关闭靠近变黑、定制眼图合并与 `oishii_hada` 兼容** → 读 [`references/liltoon-skin-and-eyes.md`](references/liltoon-skin-and-eyes.md)
 - **色感诊断（60-30-10）、Tier 1/2 材质编排、`_MainTexHSVG`、纯黑底 MatCap、Lookbook 排版与双模型分叉** → 读 [`references/harmony-and-lookbook.md`](references/harmony-and-lookbook.md)
-- **Tier 3 贴图级换色：多网格共用贴图 UV 遮罩换色（含皮革三段色带）、发尾渐变挑染、Oklab 四阶冷调与稀疏眼图** → 读 [`references/texture-recolor-and-gradient.md`](references/texture-recolor-and-gradient.md)
+- **Tier 3 贴图级换色：源图体检与 SMR 坐标反推 UV、连通域分离、多网格共用贴图 UV 遮罩换色（含皮革三段色带）、物理单调渐变轴、发尾渐变挑染、Oklab 四阶冷调与稀疏眼图** → 读 [`references/texture-recolor-and-gradient.md`](references/texture-recolor-and-gradient.md)
 - **一键盘点全部材质色调槽位、共享冲突、已占 MatCap 通道与菜单/参数余量** → 运行 [`scripts/inspect_material_palette.cs`](scripts/inspect_material_palette.cs)
 
 ---

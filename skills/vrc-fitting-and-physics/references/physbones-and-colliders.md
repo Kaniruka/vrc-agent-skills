@@ -26,6 +26,14 @@
 | **VR 抓握胸部扭腕时罩杯拧变形** | 胸部 `VRCPhysBone` 沿用 SDK 默认 `maxAngleZ = 45°`（远大于 `maxAngleX = 15°`） | 将胸部 `maxAngleZ` 收紧至与 `maxAngleX` 同级（如 `≤ 15°`），并配合运行态胸围权重传递与 `X = 0` 中缝焊接 |
 | **编译后裙链/发链末节物理丢失** | 未设 `endpointPosition`，AAO 优化把无子物体的末骨当成空末骨合并或裁剪 | 为全部物理链显式设置合理 `endpointPosition`（如 `(0, 0.05, 0)`），并在 NDMF 编译态核对最终保留骨数 |
 
+### 2.1 防飞四杠杆、按链深限角与裙摆避让协同
+
+1. **`immobileType = World` + 高 `immobile`（`0.86–0.94`）**：`AllMotion` 低 `immobile`（`0.10–0.25`）在 4 m/s 奔跑时会把头发与裙摆直接吹平；改用 `World` 高 `immobile` 抑制平移风压，同时保留转身/转头自然摆动。
+2. **按链深计算单节限角 `maxAngleX`**：角度限制逐节叠加（`总偏转 ≈ maxAngleX × (depth - 1)`），全部物理链启用角度限制（禁止留 `None`）——7–11 节长链（后发/长发辫/尾巴/呆毛）用 `6°–8°`，2–5 节短链（刘海/侧发/耳朵/蝴蝶结）用 `9°–14°`。
+3. **`gravity` + `gravityFalloff` 兼顾垂坠感与静止剪影**：低 `spring`（`0.08–0.14`）+ 中高 `pull`（`0.40–0.55`）+ `gravity`（`0.35–0.55`）搭配 `gravityFalloff = 0.72–0.85`，静止时重力趋近于 `0` 不压塌造型，运动倾斜时迅速拉回垂坠。
+4. **参与碰撞的链均设非零 `radius`**：刘海/丝带 `0.006–0.008`，长发 `0.012–0.015`，尾巴/裙摆 `0.022–0.026`（静态红线可用 [`../scripts/audit_rig_fx_physbones.cs`](../scripts/audit_rig_fx_physbones.cs) 一键体检）。
+5. **避开「限角卡死碰撞体」陷阱**：PhysBone 角度限制在碰撞之后强约束骨骼；若裙摆 `maxAngleX` 过小（如 `12°`），高抬腿/下蹲/坐姿时碰撞体推不动裙摆会导致大腿直接穿出裙面。防飞靠阻尼与重力（`immobile = 0.94 World`、`pull = 0.52`、`stiffness = 0.48`、`gravity = 0.55` / `falloff = 0.75`、`spring = 0.08`、`radius = 0.026`），防穿靠骨盆球体 + 左右大腿前置胶囊碰撞体（静止留 `~8 mm` 余量防鼓包）并将裙摆 `maxAngleX` 放宽至 `24°–28°`。
+
 ---
 
 ## 3. 冷启动 Play Mode 3D `BakeMesh` 穿模探针（根治假阳性）

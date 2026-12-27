@@ -1,17 +1,21 @@
 ---
 name: vrc-fitting-and-physics
-description: VRChat 服装/发型穿模修复、PhysBone 动骨与碰撞体调优、Blender/PMX 跨素体适配，以及跨角色拆件制独立 MA Prefab 与离线打包 unitypackage（Blender + Unity MCP）。
+description: VRChat 服装/发型穿模与局部改模、Blender/MMD 整模移植（Humanoid Rig/追视眼）、PhysBone 与可缩放道具特效调优，以及跨角色拆件制独立 MA Prefab 与离线打包（Blender + Unity MCP）。
 ---
 
-# VRChat 穿模、动骨碰撞、跨素体适配与拆件打包
+# VRChat 穿模、动骨碰撞、跨素体/整模适配与拆件打包
 
-面向 **Blender 5.3+（`MMD Tools` + 纯 C++ `Robust Weight Transfer v1.2.0`）+ Unity（Modular Avatar / NDMF / AAO / `VRCPhysBone`）** 的服装、发型与配件贴合闭环。共享 Unity/MCP 底座约束（隔离、单份备份、CodeDom、Console、保存门禁）遵从 [`vrc-unity-core`](../vrc-unity-core/SKILL.md)。
+面向 **Blender 3.6 LTS+（跨素体 `MMD Tools` + 纯 C++ `Robust Weight Transfer v1.2.0` 管线推荐 5.3+）+ Unity（Modular Avatar / NDMF / AAO / `VRCPhysBone`）** 的服装、发型、整模移植与配件贴合闭环。共享 Unity/MCP 底座约束（隔离、单份备份、CodeDom、Console、保存门禁）遵从 [`vrc-unity-core`](../vrc-unity-core/SKILL.md)。
 
 ## 按需加载的知识库与脚本
 
 - **穿模几何拟合、Blender/PMX 跨素体移植（UV 锁缝、运行态权重、Kabsch 刚性扣具、发丝/振袖 $C^\infty$ 映射、法线 Z 重构与 ILM 解码）** → 读 [`references/clipping-and-blender-fitting.md`](references/clipping-and-blender-fitting.md)
-- **PhysBone 动骨与碰撞体调优（枢轴跷跷板、多链分拆、解耦碰撞体、曲线与极坐标限位、冷启动 Play Mode `BakeMesh` 穿模探针）** → 读 [`references/physbones-and-colliders.md`](references/physbones-and-colliders.md)
+- **Blender/MMD 整模无损导出、Humanoid `skeleton` 清洁重建、外部烘焙 Avatar 同步、类追视眼双层锁定与 Play Mode 四态压测** → 读 [`references/humanoid-rig-and-porting.md`](references/humanoid-rig-and-porting.md)
+- **Unity ↔ Blender 发型局部改模（绕支点修精灵耳穿模、补重力贴脸鬓角、无损回灌保 BlendShape 与剥离对照图）** → 读 [`references/hair-blender-roundtrip.md`](references/hair-blender-roundtrip.md)
+- **PhysBone 动骨与碰撞体调优（防飞四杠杆、按链深限角、枢轴跷跷板、解耦碰撞体与冷启动 `BakeMesh` 穿模探针）** → 读 [`references/physbones-and-colliders.md`](references/physbones-and-colliders.md)
+- **可缩放道具 / 武器 VFX（`ParticleSystem` 丝带取代 `TrailRenderer`、`Hierarchy` 缩放、Shader 乘法防方片与世界地板 Raycast 兜底）** → 读 [`references/prop-vfx-and-scaling.md`](references/prop-vfx-and-scaling.md)
 - **跨角色拆配件、骨骼精简、独立 MA Prefab 制作与离线打包 `.unitypackage`** → 读 [`references/part-extract-and-prefab.md`](references/part-extract-and-prefab.md)
+- **一键体检 Humanoid 骨架偏差与直立度、FX 静音层、类追视眼双层锁眼与 PhysBone 静态红线** → 运行 [`scripts/audit_rig_fx_physbones.cs`](scripts/audit_rig_fx_physbones.cs)
 - **一键核查/同步解包 Prefab 骨骼与 FBX `bindposes` 漂移（`0.00 mm` 门禁）** → 运行 [`scripts/audit_bindpose_drift.cs`](scripts/audit_bindpose_drift.cs)
 - **只读审计拆件目标的有效骨骼、UV 连通岛与三角形内精确像素** → 运行 [`scripts/audit_part_vram_uv.cs`](scripts/audit_part_vram_uv.cs)
 - **零 Unity 冲突离线打包 `.unitypackage`（自动校验内部 `Assets/` GUID 闭环）** → 运行 [`scripts/export_unitypackage_offline.py`](scripts/export_unitypackage_offline.py)
@@ -36,10 +40,11 @@ description: VRChat 服装/发型穿模修复、PhysBone 动骨与碰撞体调�
 
 **完成判据**：目标区域几何/权重/动骨改动已落盘，未波及无关区域资产。
 
-### 第 3 步：解包 Prefab 骨骼 Bindpose 漂移清零（FBX 重导必做）
+### 第 3 步：解包 Prefab 骨骼漂移清零与静态红线体检（FBX 重导必做）
 - 每次从 Blender 重导 FBX 至含解包骨骼（如 `FT_*`）的 Unity `.prefab` 后，立即运行 [`scripts/audit_bindpose_drift.cs`](scripts/audit_bindpose_drift.cs) 将 FBX 骨骼 `localPosition/Rotation/Scale` 同步回 `.prefab`，并确认全部受影响 SMR 的 **`maxDrift == 0.00 mm`** 与多材质槽顺序（`subMeshCount == sharedMaterials.Length`）。
+- 涉及 Humanoid 整模移植、FX 层、类追视眼或 PhysBone 参数改动时，同步运行 [`scripts/audit_rig_fx_physbones.cs`](scripts/audit_rig_fx_physbones.cs) 确认 `FAIL = 0`。
 
-**完成判据**：目标 Prefab 全 SMR `maxDrift == 0.00 mm` 且材质槽 1:1 对齐。
+**完成判据**：目标 Prefab 全 SMR `maxDrift == 0.00 mm`、材质槽 1:1 对齐，且 Rig/FX/PhysBone 静态体检 `FAIL = 0`。
 
 ### 第 4 步：冷启动 Play Mode 全姿态验收（GREEN）与收尾
 1. **退出并冷启动 Play Mode**：从已保存的 Prefab/场景全新进入 Play Mode（绝不在摆姿中开关 `pb.enabled` 复用污染静息姿）。

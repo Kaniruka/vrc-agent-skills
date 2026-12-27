@@ -35,6 +35,9 @@ VRChat 角色 FX 层应保持整体 WD 一致（如全 `WD ON`），但存在**�
 | **`F_ふかなで` 1.00** | 1 bit | Gesture 层；含 Shinano 内置 CHS 预设 |
 | **自定义 MA `Gesture` 持物层** | 0–1 bit | 经 `VRCFury` 统一 `WD ON` 后空 `Idle` 会覆盖正常右手手势；为该层全部状态挂 `VRCAnimatorLayerControl`（`Idle = 0` / 持物状态 = `1`，`defaultWeight = 0`） |
 
+### WriteDefaults Off 多层动画单一所有权
+在 `WD OFF` 控制器体系中，同一物体路径的 `m_IsActive` 或材质属性仅由单个 Animator Layer 驱动，避免多层写穿导致状态卡死。需同时兼容多种触发途径（如体感动作与轮盘直切）的瞬态爆发特效，拆为独立状态机层监听状态参数的边沿变化，防止进场或拔出时误触。
+
 ---
 
 ## 3. 反向缩放容器下 `ModularAvatarBoneProxy` 比例校验

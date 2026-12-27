@@ -46,7 +46,7 @@ disable-model-invocation: true
 1. **方向**：压缩（高显存 → 低显存）或提档（低显存 → 视觉更好，细则见 `references/tiers.md` §7）。
 2. **目标档位**：**B 保值（视觉优先）** / **A 平衡** / **C 极致**（各档绝对上限与退化基准见 `references/tiers.md` §2–§4）。
 3. **落盘策略**：**副本隔离**（共享场景默认推荐）或 **就地修改**（须附受影响角色清单）。
-4. **优化范围与风险分级**：明确区分**安全级**手段（格式/分辨率/无效 Alpha 清理/ST 裁剪/纯半画幅/四象限合并/主体不动塞缝合图）与**高危级**手段（多 Mesh 复杂凹形岛全图拆岛重排，尤其是毛衣针织等高频细节材质）；高危项须单独获准。
+4. **优化范围与风险分级**：明确区分**安全级**手段（格式/分辨率/无效 Alpha 清理/符合门禁的 S1 半画幅叠层与受控 ST 裁剪/纯半画幅/四象限合并/主体不动塞缝合图）与**高危级**手段（开 Mipmap 的全脸窄条带 ST+Clamp 遮罩裁剪 H0，以及多 Mesh 复杂凹形岛全图拆岛重排 H1，尤其是毛衣针织等高频细节材质）；高危项须单独获准。
 
 **完成判据**：方向、档位、策略、范围与高危项许可全部获用户明确拍板，预演前后显存与操作计划写入 `.ops/vrc-texture-opt/plan.json`。
 
@@ -90,6 +90,7 @@ disable-model-invocation: true
 | 踩坑现象 | 根因 | 正向做法 |
 | :--- | :--- | :--- |
 | 遮罩改 `SingleChannel + BC4` 后 MatCap 变纯红 | DX11 下 `BC4` 采 `.rgb` 返回 `(r,0,0)`，lilToon `_MatCapBlendMask` 读 `.rgb` | 仅 Shader 明确只采 `.r` 时用 BC4；lilToon 采 `.rgb` 用 `Default + DXT1`（同 4 bpp 且中性灰） |
+| 眼部 MatCap/自发光遮罩做了开 Mipmap 的 ST+Clamp 窄条带裁剪后，远距或斜角眼眶/脸颊/舌头透出反光 | 开启 Mipmap 时，远距/斜角降到 Mip 3–6 会将护边与白色眼罩平均成非零灰，经 `Clamp` 无限拉伸铺满全脸与口腔 | 全脸稀疏眼部遮罩优先保留完整 `[0..1]` 降尺至 `1024/512` `Default + DXT1`；确需窄条带 ST 裁剪归入 H0 并经远距/斜角/口腔实拍验收 |
 | 裁了脸部 `_MatCap2ndBlendMask` 后睫毛沾上亮片 | `_GlitterColorTex` / `_MatCap2ndBlendMask` 共用 `sampler_MainTex` 的 `Repeat` | 确认网格 UV 全在 `[0, 1]` 后同步把 `_MainTex` 设为 `Clamp`；若 `uvBbox > 100%`（如配饰丝带），放弃裁图与 `Clamp` |
 | 细条纹/字母遮罩降到 1K 后 B 档目检失败 | 高对比细线遮罩（袖口条纹、帽字、袜口）在 1K 处出现 `pct>8 > 0.5%` | 细线高对比遮罩保留 `2048 DXT1`（仍可去无效 Alpha 省一半显存） |
 | 官方发光/透明遮罩强改 Linear 后发雾/羽化偏移，或保存后 `m_CustomRenderQueue` 撞到 `2460` | 作者原包 `.meta` 按 `sRGBTexture=true` 制作，或 `SaveAssets()` 重置队列为 `-1` | 按 [`vrc-shading-and-color/references/liltoon-skin-and-eyes.md`](../vrc-shading-and-color/references/liltoon-skin-and-eyes.md) §7 先查原 `.meta` 并在保存后直读磁盘 YAML 核对队列 |

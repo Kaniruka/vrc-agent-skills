@@ -11,6 +11,7 @@ disable-model-invocation: true
 ## 按需加载的知识库与脚本
 
 - **MA/LI 开关体系选型、`_菜单排布` 总控、256-bit 参数瘦身与安全删参（中和 FX 防缩胸）、第三方衣发菜单排坑** → 读 [`references/menu-layout-and-params.md`](references/menu-layout-and-params.md)
+- **AnimatorController / FX 状态机与 AnyState 条件编辑、参数三处同步、MA Parameters 反射写法与 Bool 总开关配方** → 读 [`references/animator-fx-editing.md`](references/animator-fx-editing.md)
 - **命名规范（物体英文 / 菜单中文）、四类冻结名判定、中文译法、`Global/ExMenu` 归档与插件特例** → 读 [`references/naming-and-l10n-rules.md`](references/naming-and-l10n-rules.md)
 - **零额度 3D 透明实物图标（黑白双底差分、紧凑包围盒、BlendShape 差分孤立）与白色矢量 UI 图标规范** → 读 [`references/icon-3d-render.md`](references/icon-3d-render.md)
 - **用户明确点名 AI 绘制 Q 版插画风图标（耗额度）** → 手动调用 `/vrc-ai-image-generation`（三视图用 `../vrc-unity-core/scripts/capture_avatar_views.cs`，绑定入口见 `references/naming-and-l10n-rules.md` §4.3）

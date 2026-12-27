@@ -118,6 +118,25 @@ class TestCollectionLinter(unittest.TestCase):
             self.assertIn("STALE_PREFIX_NAME", codes)
             self.assertIn("RETIRED_SKILL_NAME", codes)
 
+    def test_bare_ai_image_generation_flagged_but_prefixed_allowed(self) -> None:
+        import check_collection
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_minimal_valid_repo(root)
+            (root / "skills" / "vrc-sample" / "references" / "guide.md").write_text(
+                "# Guide\nUse `vrc-ai-image-generation` for icons.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_collection.check_repo(root), [])
+
+            (root / "skills" / "vrc-sample" / "references" / "guide.md").write_text(
+                "# Guide\nRun .\\.agents\\skills\\ai-image-generation\\scripts\\run.ps1\n",
+                encoding="utf-8",
+            )
+            codes = {f.code for f in check_collection.check_repo(root)}
+            self.assertIn("RETIRED_SKILL_NAME", codes)
+
     def test_retired_names_allowed_inside_historical_adrs(self) -> None:
         import check_collection
 
@@ -125,7 +144,7 @@ class TestCollectionLinter(unittest.TestCase):
             root = Path(tmp)
             _make_minimal_valid_repo(root)
             (root / "docs" / "adr" / "0002-split.md").write_text(
-                "# Split\nDissolved vrc-avatar-editing into clean skills.\n",
+                "# Split\nDissolved vrc-avatar-editing and ai-image-generation into clean skills.\n",
                 encoding="utf-8",
             )
             findings = check_collection.check_repo(root)
@@ -147,6 +166,46 @@ class TestCollectionLinter(unittest.TestCase):
             codes = {f.code for f in findings}
             self.assertIn("HARDCODED_LOCAL_PATH", codes)
             self.assertIn("LIVE_SECRET_DETECTED", codes)
+
+    def test_extended_local_machine_paths_are_flagged_while_relative_preview_allowed(self) -> None:
+        import check_collection
+
+        bad_samples = [
+            r"C:\Users\Alice\Downloads\foo.zip",
+            "file:///C:/Users/Alice/work",
+            "/mnt/c/Users/Alice/project",
+            r"D:\Games\Steam\steamapps\common\Blender\blender.exe",
+            "file:///D:/Games/Steam/steamapps/common/Blender/blender.exe",
+            r"F:\DemoWork\_预览输出\shot.png",
+            r"F:\DemoWork\nested\sub\_预览输出\shot.png",
+            "file:///F:/DemoWork/_预览输出/shot.png",
+        ]
+        for sample in bad_samples:
+            with self.subTest(sample=sample):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    _make_minimal_valid_repo(root)
+                    (root / "skills" / "vrc-sample" / "references" / "guide.md").write_text(
+                        f"# Guide\nRef: {sample}\n",
+                        encoding="utf-8",
+                    )
+                    codes = {f.code for f in check_collection.check_repo(root)}
+                    self.assertIn("HARDCODED_LOCAL_PATH", codes)
+
+        ok_samples = [
+            "Save preview to `_预览输出/vram_opt_before/`.",
+            r"Placeholder: `C:\Users\<user>\AppData`.",
+        ]
+        for sample in ok_samples:
+            with self.subTest(ok_sample=sample):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    _make_minimal_valid_repo(root)
+                    (root / "skills" / "vrc-sample" / "references" / "guide.md").write_text(
+                        f"# Guide\n{sample}\n",
+                        encoding="utf-8",
+                    )
+                    self.assertEqual(check_collection.check_repo(root), [])
 
     def test_placeholder_api_key_is_allowed(self) -> None:
         import check_collection

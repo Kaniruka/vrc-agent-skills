@@ -46,8 +46,9 @@ description: Unity + MCP VRChat 改模共享底座与安全护栏：资产隔离
 
 ## 高频工具硬约束速查
 
-- **资产删除统一走 MCP**：使用 `manage_asset(action="delete")` 删除 Unity 资产（`execute_code` 安全策略会拦截 `File.Delete` 与 `AssetDatabase.DeleteAsset`）。
+- **资产删除与保 GUID 原地覆写**：使用 `manage_asset(action="delete")` 删除 Unity 资产（`execute_code` 安全策略会拦截 `File.Delete` 与 `AssetDatabase.DeleteAsset`）；更新已有 `.asset`（如 `Mesh` / `Avatar`）优先调用 `existingMesh.Clear()` 后回填或 `EditorUtility.CopySerialized` 原地覆写，保住全部 Prefab 的 GUID 引用。
 - **活体动画采样禁令**：采样表情/动作动画只在 Play Mode 或 `try/finally` 销毁的临时克隆体上执行，避免在 Edit Mode 直接对场景活体调用 `clip.SampleAnimation` 导致骨架被压成蹲姿触发 VRChat 最小肩高拦截（`0.20 m`）。
-- **离屏相机与 `RenderTexture` 卫生**：机位以 `avatar.transform.position` 与 `HumanBodyBones.Head` 计算（避开辅助体撑大 `Renderer.bounds`）；销毁 `RenderTexture` 前先置 `cam.targetTexture = null` 且若 `RenderTexture.active == rt` 先置 `null`。
-- **修改与执行串行**：编辑 `.cs` / `.py` 后待写盘完成再执行；改 `.cs`/`.hlsl` 并 `refresh_unity(compile="request")` 后预留 18–26s WebSocket 自动重连；PowerShell 5.1 用 `;` 串联、含方括号路径加 `-LiteralPath`、多行 Python 落盘 `.py` 执行、含中文的 `.ps1` 保存为 UTF-8 BOM。
+- **单次单副本 NDMF 审计**：每次 `execute_code` 仅对 1 个临时克隆体执行 `AvatarProcessor.ProcessAvatar`（防 30s MCP 超时遗留克隆体），销毁副本后再单独保存场景。
+- **离屏相机与 `RenderTexture` 卫生**：机位以 `avatar.transform.position` 与 `HumanBodyBones.Head` 计算（避开辅助体撑大 `Renderer.bounds`）；抓拍前在 `try/finally` 中暂隐除目标角色与含 `Light` 根物体外的其余激活根节点防同原点遮挡；销毁 `RenderTexture` 前先置 `cam.targetTexture = null` 且若 `RenderTexture.active == rt` 先置 `null`。
+- **修改与执行串行**：编辑 `.cs` / `.py` 后待写盘完成再执行，改场景状态（`execute_code`）与切换 Play Mode（`manage_editor(play/stop)`）同样串行避免竞态；改 `.cs`/`.hlsl` 并 `refresh_unity(compile="request")` 后预留 18–26s WebSocket 自动重连；PowerShell 5.1 用 `;` 串联、含方括号路径加 `-LiteralPath`、多行 Python 落盘 `.py` 执行、含中文的 `.ps1` 保存为 UTF-8 BOM。
 - **MCP 自动启动**：在 Unity `EditorPrefs` 设 `MCPForUnity.AutoStartOnLoad`、`UseHttpTransport`、`HttpServerLaunchConfirmed`、`AutoRegisterEnabled` 均为 `true`。

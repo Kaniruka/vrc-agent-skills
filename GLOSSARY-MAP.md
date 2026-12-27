@@ -20,4 +20,4 @@
 - **`vrc-avatar-styling` → `vrc-fitting-and-physics` / `vrc-shading-and-color`**：造型共创交付可复现蓝图与装配清单后，常规穿戴与调色进入 `vrc-shading-and-color`，异形件建模或跨模移植移交 `vrc-fitting-and-physics`。
 - **全部 Unity 技能 → `vrc-unity-core`**：所有 Unity 专项技能共享激活角色、资产隔离、编译态真账、单份备份、冷启动 Play Mode 与收尾门禁约定。
 - **`vrc-fitting-and-physics` / `vrc-shading-and-color` → `vrc-texture-opt`（参考直读）**：拆件合图与 Tier 3 贴图改造通过相对路径直读 `vrc-texture-opt/references/` 中的不旋转 UV 重排、档位上限与 LLC 显存判据；发起整模显存瘦身战役时手动调用 `/vrc-texture-opt`。
-- **`vrc-menu-and-params` ↔ `vrc-ai-image-generation`（均手动调用）**：轮盘大整理、256-bit 瘦身、汉化与零额度 3D/矢量图标通过 `/vrc-menu-and-params` 发起；仅当用户明确点名 AI Q 版插画图标时手动调用 `/vrc-ai-image-generation`。
+- **`vrc-menu-and-params` ↔ `vrc-ai-image-generation`（均手动调用）**：轮盘大整理、FX/AnyState 与 MA 参数编辑、256-bit 瘦身、汉化与零额度 3D/矢量图标通过 `/vrc-menu-and-params` 发起；仅当用户明确点名 AI Q 版插画图标时手动调用 `/vrc-ai-image-generation`。
