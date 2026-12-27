@@ -1,6 +1,7 @@
 ---
 name: vrc-texture-opt
-description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降尺/提档、UV 切割重排、单品多材质合并、ST 裁剪、无效 Alpha 与僵尸槽位清理，以及 NDMF+AAO 真账审计与双轴视觉验收。
+description: VRChat 贴图显存与材质球优化专项：NDMF+AAO 真账审计、档位降尺/提档、UV 重排合图与双轴视觉验收。
+disable-model-invocation: true
 ---
 
 # VRChat 角色贴图显存与材质球优化

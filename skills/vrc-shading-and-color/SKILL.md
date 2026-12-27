@@ -5,7 +5,7 @@ description: VRChat lilToon 皮肤质感、头颈接缝渐隐、360° 光照与 
 
 # VRChat lilToon 质感、接缝光照与色调搭配（Unity + MCP）
 
-统一负责 **lilToon 皮肤/头颈接缝/光照/定制眼妆兼容** 与 **角色三档渐进式配色改造**。通用 Unity/MCP 底座约束遵从 [`vrc-unity-core`](../vrc-unity-core/SKILL.md)；贴图显存与压缩档位判据遵从 [`vrc-texture-opt`](../vrc-texture-opt/SKILL.md)。
+统一负责 **lilToon 皮肤/头颈接缝/光照/定制眼妆兼容** 与 **角色三档渐进式配色改造**。通用 Unity/MCP 底座约束遵从 [`vrc-unity-core`](../vrc-unity-core/SKILL.md)；贴图显存与压缩档位判据直读 [`../vrc-texture-opt/references/tiers.md`](../vrc-texture-opt/references/tiers.md)。
 
 ## 按需加载的知识库与脚本
 
@@ -22,7 +22,7 @@ description: VRChat lilToon 皮肤质感、头颈接缝渐隐、360° 光照与 
 | :--- | :--- | :--- | :---: |
 | **Tier 1 · 既有组合编排** | 仅切换已装发型/服装/眼睛材质球 | 各槽位自带多套配色，挑出最协调组合 | `0 MB` |
 | **Tier 2 · 参数与分件拆分** | 克隆独立 `.mat`，调 **`_MainTexHSVG`**（线性 RGB）/ 阴影 / 边缘光 / 纯黑底 MatCap / 内衬发带分色 | 微偏色、发灰/发闷/奶油感或皮肤接缝/光照调优 | `0 MB`（新 MatCap 极小） |
-| **Tier 3 · 贴图级重映射与 UV 遮罩** | 生成独立新贴图（渐变/挑染/纯银/鞋皮 UV 遮罩/半画幅瞳孔层/3D 脖颈渐隐） | 新色系、发尾挑染、共用贴图精准换色不串袜、与脸妆共存换瞳色 | 按 `vrc-texture-opt` 控制 |
+| **Tier 3 · 贴图级重映射与 UV 遮罩** | 生成独立新贴图（渐变/挑染/纯银/鞋皮 UV 遮罩/半画幅瞳孔层/3D 脖颈渐隐） | 新色系、发尾挑染、共用贴图精准换色不串袜、与脸妆共存换瞳色 | 按 `tiers.md` 档位控制 |
 
 ---
 

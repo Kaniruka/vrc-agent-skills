@@ -51,7 +51,7 @@
 
 - 设 `_LightDirectionOverride = new Vector4(0f, 60f, 0f, 1f)` 实现 360° 对称受光。
 - 保持 `LightLimitChangerComponent.Excludes` 为空（让皮肤响应亮度/色温/Unlit 调节），仅关闭 `General.LightingControl.LightDirection.Enable = false` 保护顶光向量。
-- *显存提醒*：若材质改了 `_MainTexHSVG != (0, 1, 1, 1)`，LLC 构建时会额外烘焙重复贴图，详见 `vrc-texture-opt`。
+- *显存提醒*：若材质改了 `_MainTexHSVG != (0, 1, 1, 1)`，LLC 构建时会额外烘焙重复贴图，详见 [`../../vrc-texture-opt/references/texture-vram-reference.md`](../../vrc-texture-opt/references/texture-vram-reference.md)。
 
 ---
 

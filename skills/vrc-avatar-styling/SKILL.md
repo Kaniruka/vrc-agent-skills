@@ -1,6 +1,7 @@
 ---
 name: vrc-avatar-styling
-description: VRChat 改模造型共创与 BOOTH 选品（止于 Unity 开工前）：3D 素体锚定试穿对齐视觉共识、VRCSeeker 视觉反搜与 BOOTH 真品核验，交付可复现蓝图与装配清单，或体检已有 BOOTH 链接。
+description: VRChat 开工前形象共创与 BOOTH 选品：3D 素体锚定试穿、VRCSeeker 视觉反搜、真品核验与装配蓝图交付。
+disable-model-invocation: true
 ---
 # VRChat 改模形象共创与现实复现
 
