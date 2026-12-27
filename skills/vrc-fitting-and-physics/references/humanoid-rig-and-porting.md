@@ -60,11 +60,11 @@
 
 ## 4. FX 静音层门禁与 Play Mode 自动化压测闭环
 
-1. **一键静态体检**：修改 Rig、FX、EyeLook 或 PhysBone 后，先运行 [`../scripts/audit_rig_fx_physbones.cs`](../scripts/audit_rig_fx_physbones.cs)，一次扫清骨架偏差、FX 静音层（非 Base 层 `defaultWeight == 0` 导致动画静默失效）、类追视眼双层一致性与 PhysBone 静态红线。
+1. **一键静态体检**：修改 Rig、FX、EyeLook 或 PhysBone 后，先运行 [`../scripts/audit_rig_fx_physbones.cs`](../scripts/audit_rig_fx_physbones.cs)，一次扫清骨架偏差、非 `VRCAnimatorLayerControl` 驱动的零权重静音层告警（区分删参中和层与误静音层）、类追视眼双层一致性与 PhysBone 静态红线。
 2. **Play Mode / GestureManager 四态压测**（遵循 `vrc-unity-core` 串行调用 `execute_code` 与 `manage_editor(play/stop)`，接管方式见 [`../../vrc-unity-core/references/unity-vrc-fundamentals.md`](../../vrc-unity-core/references/unity-vrc-fundamentals.md) §5）：
    - **静止站立**：核验鞋底贴地、无碰撞体鼓包、眼球旋转差 `0.0000°`；
    - **4.0 m/s 横向疾跑**：在 `EditorApplication.update` 中持续 `0.8 s` 以 `4.0 m/s` 横向平移角色并设 `VelocityX = 3.5`，抓拍跑动瞬间核验头发/尾巴/裙摆不吹飞、大腿不穿裙；
    - **下蹲 / 坐姿**：设 `Upright = 0.45` 与 `Seated = true`，核验裙摆顺腿掀起无穿透；
    - **手势与表情**：切换 `GestureLeft` / `GestureRight` 与开关参数，核验手指摆姿准确且目标 `SkinnedMeshRenderer.GetBlendShapeWeight` 真实生效。
 
-**完成判据**：`audit_rig_fx_physbones.cs` 报告 `FAIL = 0`，四态压测实拍目检全绿，退出 Play Mode 后 Console 零新增报错并保存场景。
+**完成判据**：`audit_rig_fx_physbones.cs` 报告 `FAIL = 0` 且已复核全部 `WARN` 项无意外静音层，四态压测实拍目检全绿，退出 Play Mode 后 Console 零新增报错并保存场景。

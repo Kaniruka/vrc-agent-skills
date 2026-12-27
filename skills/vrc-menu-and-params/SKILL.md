@@ -1,6 +1,6 @@
 ---
 name: vrc-menu-and-params
-description: VRChat 轮盘菜单排布、LI/MA 开关与 256-bit 参数瘦身、中文本地化及零额度 3D/矢量图标补全。
+description: VRChat 轮盘菜单排布、FX/AnyState 与 MA 参数编辑、256-bit 参数瘦身、中文本地化及零额度 3D/矢量图标补全。
 disable-model-invocation: true
 ---
 

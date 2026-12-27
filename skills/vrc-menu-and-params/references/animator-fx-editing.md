@@ -30,11 +30,10 @@ return sb.ToString();
 
 ## 2. `AnimatorController` / AnyState 读写与撤销铁律
 
-1. **命名空间区分**：`AnimatorController`、`AnimatorControllerLayer`、`AnimatorStateMachine`、`AnimatorCondition`、`AnimatorConditionMode` 位于 `UnityEditor.Animations`；而 **`AnimatorControllerParameterType`** 位于 `UnityEngine`。
+1. **命名空间与定点依赖查询**：`AnimatorController` vs `AnimatorControllerParameterType` 命名空间区分及 `AssetDatabase.GetDependencies(prefabPath, true)` 定点依赖查询（取代全工程 `FindAssets("")`）遵从 [`../../vrc-unity-core/references/unity-vrc-fundamentals.md`](../../vrc-unity-core/references/unity-vrc-fundamentals.md) §4。
 2. **副本数组必须整体写回**：`sm.anyStateTransitions` 与 `trans[i].conditions` 返回的都是数组副本。修改过渡条件时先拼接新数组，再逐层回写 `trans[i].conditions = nx;` 与 `sm.anyStateTransitions = trans;`，随后 `EditorUtility.SetDirty(ac)` + `AssetDatabase.SaveAssets()`，并在同一轮**打印回读**确认全部目标过渡精确命中。
 3. **`AnimatorConditionMode` 语义与优先级**：`If`（bool 为 true，`threshold` 无意义）、`IfNot`（bool 为 false）、`Equals` / `NotEqual` / `Greater` / `Less`（int/float 比较）。`anyStateTransitions` 的数组顺序即求值顺序，将无条件 AnyState 置于 `[0]` 可实现最高优先级直通抢占；新建层追加在 `ac.layers` 末尾同样拥有最高覆盖优先级。
 4. **删层 / 删参数必须倒序**：执行 `ac.RemoveLayer(i)`、`ac.RemoveParameter(i)` 或从 `List` 中 `RemoveAt(i)` 一律从 `Length - 1` 倒序遍历至 `0`，防止索引前移导致错删。
-5. **定点依赖检查**：核查某个 `.controller` 是否被角色引用，使用 `UnityEditor.AssetDatabase.GetDependencies(prefabPath, true)`（覆盖 UPM `Packages/`），避免遍历全工程 `FindAssets("")` 读全文导致超时。
 
 ---
 
@@ -45,13 +44,13 @@ return sb.ToString();
 2. **`VRCExpressionParameters`**：`pr.parameters` 是**数组**，转为 `List` 添加 `Parameter`（设 `name`、`valueType`、`defaultValue`、`saved`、`networkSynced`）后整赋 `pr.parameters = lst.ToArray()`，并立刻复算总位宽（`≤ 256 bits`）。
 3. **`ModularAvatarParameters`（若该子系统由 MA 管理参数）**：
    - **关键陷阱**：`ModularAvatarParameters.parameters` 是 **`List<ParameterConfig>`**（须用 `as System.Collections.IList`，绝不是 `System.Array`，强转数组会静默返回 `null` 并触发无行号 `NullReferenceException`）。
-   - **稳健取组件**：优先用 `go.GetComponent("nadena.dev.modular_avatar.core.ModularAvatarParameters")` 字符串重载（真实程序集名含 `.core`）。
+   - **稳健取组件与枚举装箱**：按 `unity-vrc-fundamentals.md` §4 用 `go.GetComponent("nadena.dev.modular_avatar.core.ModularAvatarParameters")` 取组件；`syncType` 是枚举 `ParameterSyncType`（`NotSynced = 0`、`Int = 1`、`Float = 2`、`Bool = 3`），反射写入必须用 `System.Enum.ToObject(fSync.FieldType, ...)` 转换，直接传裸 `int` 会抛 `ArgumentException`。`HasDefaultValue` 是只读计算属性（非字段），仅需显式强制 `0f` 默认值时再将 `hasExplicitDefaultValue` 设为 `true`。
 
 ```csharp
 var map = targetGo.GetComponent("nadena.dev.modular_avatar.core.ModularAvatarParameters");
 if (map == null) return "ERROR: ModularAvatarParameters missing";
 var fld = map.GetType().GetField("parameters");
-var list = fld.GetValue(map) as System.Collections.IList;
+var list = fld != null ? (fld.GetValue(map) as System.Collections.IList) : null;
 if (list == null) return "ERROR: parameters IList is null";
 var et = list.GetType().GetGenericArguments()[0];
 var inst = System.Activator.CreateInstance(et);
@@ -59,12 +58,12 @@ et.GetField("nameOrPrefix").SetValue(inst, "GestureSwitch");
 et.GetField("remapTo").SetValue(inst, "");
 et.GetField("internalParameter").SetValue(inst, false);
 et.GetField("isPrefix").SetValue(inst, false);
-et.GetField("syncType").SetValue(inst, 3); // 3 = Synced
+var fSync = et.GetField("syncType");
+if (fSync != null) fSync.SetValue(inst, System.Enum.ToObject(fSync.FieldType, 3)); // ParameterSyncType: NotSynced=0, Int=1, Float=2, Bool=3
 et.GetField("localOnly").SetValue(inst, false);
 et.GetField("defaultValue").SetValue(inst, 1f);
 et.GetField("saved").SetValue(inst, true);
 var fExp = et.GetField("hasExplicitDefaultValue"); if (fExp != null) fExp.SetValue(inst, false);
-var fHas = et.GetField("HasDefaultValue");         if (fHas != null) fHas.SetValue(inst, false);
 list.Add(inst);
 UnityEditor.EditorUtility.SetDirty(map);
 UnityEditor.AssetDatabase.SaveAssets();
@@ -114,7 +113,7 @@ UnityEditor.AssetDatabase.SaveAssets();
 4. **挂载轮盘 Toggle**：先核清用户期望装在 `VRCAvatarDescriptor.expressionsMenu` 根菜单还是某个 MA 子菜单；往 `menu.controls`（`List<Control>`，确认 ≤ 8 格）追加 `ControlType.Toggle` 并显式初始化 `nc.subParameters = new VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu.Control.Parameter[0]`（勿留 `null`）。
 
 ### 方案 B · 末尾高优先级透明接管层（不改原层过渡）
-当不便改动原有复杂层过渡时，在 `ac.layers` 末尾新建 `Override` 层（`defaultWeight = 1f`），放一个绑定 0 曲线 `Empty.anim`、`writeDefaultValues = true` 的 `Idle` 作为 `defaultState`，挂一条无条件 AnyState 过渡并重排到 `anyStateTransitions[0]`，其余拦截状态按开关条件触发。
+当不便改动原有复杂层过渡时，在 `ac.layers` 末尾新建 `Override` 层（`defaultWeight = 1f`），放一个绑定 0 曲线 `Empty.anim`、`writeDefaultValues` 与主控制器保持一致（全 `WD ON` 控制器设 `true`，`WD OFF` 控制器设 `false`，遵循 [`../../vrc-unity-core/references/plugins-and-wd.md`](../../vrc-unity-core/references/plugins-and-wd.md) 避免混用 WD）的 `Idle` 作为 `defaultState`，挂一条无条件 AnyState 过渡并重排到 `anyStateTransitions[0]`，其余拦截状态按开关条件触发。
 
 **完成判据**：控制器层/过渡回读精确命中、参数三处一致且 `SyncedBits ≤ 256`、菜单项与图标落位（≤ 8 格）、NDMF 内存编译零新增报错。
 

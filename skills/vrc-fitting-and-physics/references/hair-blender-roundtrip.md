@@ -51,7 +51,7 @@ Unity（左手系：`+Z` 前、`+Y` 上、`+X` 角色右侧）与 Blender 默认
 
 1. **原版改形网格无损回灌**：
    - 核验静息骨骼变换无旋转误差后，将 Blender 导出的世界坐标增量 `worldDelta` 乘以 `worldToLocal = (bones[0].localToWorldMatrix * bindposes[0]).inverse` 叠加到复制自原版发件网格的顶点上，随后 `RecalculateNormals / Tangents / Bounds`。
-   - **原地覆写保 GUID**：更新已存在的自定义网格（`<自定义发件>_Mesh.asset`）时，调用 `dstMesh.Clear()` 后逐项回填顶点、骨骼权重、Bindposes、UV 与全部 BlendShape 帧，再 `EditorUtility.SetDirty` + `AssetDatabase.SaveAssets()`——所有关联 Prefab 与 Variant 自动同步生效。
+   - **原地覆写保 GUID**：按 `vrc-unity-core` 规约对 `<自定义发件>_Mesh.asset` 执行 `dstMesh.Clear()` 原地回填（顶点、骨骼权重、Bindposes、UV 与全部 BlendShape 帧）并保存，确保全部关联 Prefab 与 Variant 自动同步。
    - **动态定位当前激活发型**：脚本查找场景发型根节点时按关键词匹配当前 `activeInHierarchy` 的发型对象，避免硬编码旧 Prefab 名称导致切换变体后空引用。
 2. **新增贴脸发束骨骼与轻物理基线**：
    - 在 `Armature/Hair Root` 下左右对称各建 2 节沿重力向下（`-Y`）的短骨链（如 `CheekLock.R` → `CheekLock.R.001`，`CheekLock.L` → `CheekLock.L.001`）：发根及脸颊上半段 `100%` 绑 `Hair Root`（锁死贴脸不穿脸），下颌线以下平滑过渡至短骨链。
@@ -67,8 +67,7 @@ Unity（左手系：`+Z` 前、`+Y` 上、`+X` 角色右侧）与 Blender 默认
    - 使用 [`../../vrc-unity-core/scripts/capture_avatar_views.cs`](../../vrc-unity-core/scripts/capture_avatar_views.cs) 的 `tempHidePartNames` 能力，在 `try/finally` 中临时隐藏外层遮挡件：修耳后编发时隐藏外层侧发拍正侧与后斜 3/4 近景；补贴脸鬓角时隐藏围巾/高领拍裸侧视图，直观看清底层发束走势、扎发口衔接与下颌以下重力曲线。
 2. **先真材质抽检再批量落盘**：
    - 灰模定大形后、批量生成多变体前，先在 Unity 真材质下拍近景核验发丝线密度、UV 暗沟与 `_Cull = 2` 双面遮挡。
-3. **同原点多角色隔离**：
-   - 离屏抓拍前在 `try/finally` 中自动暂隐场景内除目标角色与灯光外的其余激活根物体（已内置于 `capture_avatar_views.cs`），防止同原点对比角色遮挡后视图。
+3. **同原点多角色隔离**：`capture_avatar_views.cs` 已内置按 `vrc-unity-core` 暂隐非目标/非灯光激活根物体的 `try/finally` 保护，避免同原点对比角色遮挡后视图。
 
 ---
 
