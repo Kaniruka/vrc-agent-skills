@@ -1,31 +1,31 @@
-# VRC Shading and Color
+# VRC Shading and Color 术语表
 
-Domain vocabulary for `lilToon` skin shading, head-neck seam elimination, lighting consistency, custom eye integration, and tiered avatar color harmony.
+面向 `lilToon` 皮肤质感、头颈接缝消除、对称光照、定制眼妆兼容以及三档渐进式角色色调搭配的核心领域语言。
 
-## Shading & Seams
+## 质感与接缝
 
-**Neck-Seam Fade Mask**:
-A grayscale mask baked from 3D Euclidean distance to the head-neck boundary ring so body-only shader layers (secondary normal, reflection, MatCap, rim) taper smoothly to zero at the seam.
-_Avoid_: 脖子遮罩, 接缝修补图
+**头颈渐隐遮罩（Neck-Seam Fade Mask）**：
+按顶点到头颈交界环的 3D 欧氏距离烘焙的灰度遮罩，使身体独有的着色层在接缝带平滑归零以消除色差线。
+_避免用词_：脖子遮罩、接缝修补图
 
-**Pure-Black MatCap**:
-A spherical reflection texture whose background is strictly `#000000` so `Screen` or `Add` blending highlights only intended silk/metallic bands without lifting shadow values into muddy gray.
-_Avoid_: 金属高光图, 丝绸贴图
+**纯黑底 MatCap（Pure-Black MatCap）**：
+背景严格为纯黑 `#000000` 的球面高光贴图，使 `Screen` 或 `Add` 混合只点亮预期丝缎/金属高光带而不抬亮暗部。
+_避免用词_：金属高光图、丝绸贴图
 
-**Render Queue Lock**:
-Verifying the persisted custom render queue value on disk after saving a material so transparent face or eye surfaces stay cleanly ordered relative to semi-transparent bangs.
-_Avoid_: 渲染层级, 透明穿透修复
+**渲染队列锁（Render Queue Lock）**：
+保存材质后核验磁盘持久化自定义渲染队列值，保证半透明脸部或眼部材质相对半透明刘海保持正确前后渲染顺序。
+_避免用词_：渲染层级、透明穿透修复
 
-## Color Harmony
+## 色调搭配
 
-**Intervention Tier**:
-The three-step escalation ladder for recoloring an avatar: Tier 1 swaps existing materials, Tier 2 clones materials for parameter/HSVG/MatCap tuning, and Tier 3 generates isolated UV-masked or remapped textures.
-_Avoid_: 改色方式, 调色级别
+**介入档位（Intervention Tier）**：
+按成本从轻到重的三档配色策略：一档编排既有材质，二档克隆调参数/HSVG/MatCap，三档生成独立 UV 遮罩或重映射贴图。
+_避免用词_：改色方式、调色级别
 
-**UV-Masked Recolor**:
-Rasterizing exact triangle masks from a target `SkinnedMeshRenderer` while excluding sibling meshes that share the same texture atlas so recoloring one item never bleeds onto adjacent parts.
-_Avoid_: 框选改色, 局部 PS 换色
+**UV 遮罩精准换色（UV-Masked Recolor）**：
+按目标渲染器精确光栅化三角形遮罩，同时排除共用同一图集的相邻渲染器，确保换色零串染。
+_避免用词_：框选改色、局部 PS 换色
 
-**Zero-Bit Preset Expansion**:
-Adding new color or outfit variants as additional integer values on an existing synced `Int` parameter via `ModularAvatarMaterialSwap`, consuming 0 extra parameter bits.
-_Avoid_: 免费换色开关, 不占参数
+**零 bit 预设扩容（Zero-Bit Preset Expansion）**：
+在既有同步整数参数上追加新枚举值并挂载 `ModularAvatarMaterialSwap`，新增整套配色或外观而不消耗额外同步参数位数。
+_避免用词_：免费换色开关、不占参数

@@ -1,39 +1,39 @@
-# VRC Fitting and Physics
+# VRC Fitting and Physics 术语表
 
-Domain vocabulary for cross-avatar garment porting, clipping elimination, PhysBone dynamics, collider choreography, and standalone Modular Avatar prefab packaging across Blender and Unity.
+面向跨素体服饰移植、穿模消除、PhysBone 动骨与碰撞体调优、以及独立 Modular Avatar 预制件制作的核心领域语言。
 
-## Geometry & Fitting
+## 几何与拟合
 
-**Seam-Locked Deformation**:
-Any mesh fitting or penetration push-out that clusters coincident unwelded UV-seam vertices so paired boundary points receive identical displacement and never rip open.
-_Avoid_: 普通平滑推点, 直接 Shrinkwrap
+**锁缝变形（Seam-Locked Deformation）**：
+在任何网格贴合或穿透外推前先聚类重合的未焊接 UV 接缝顶点，确保成对边界点施加相同位移、零撕裂开口。
+_避免用词_：普通平滑推点、直接 Shrinkwrap
 
-**Operating-Pose Weight Transfer**:
-Transferring skin weights from the target body mesh while its runtime body-shape blendshapes are set to the avatar's actual wearing state rather than the unmorphed 0% basis.
-_Avoid_: 默认刷权重, 原态传权重
+**运行态权重传递（Operating-Pose Weight Transfer）**：
+将目标素体切换到实际穿戴的体型形态键（而非未形变的 0% 原始态）后再传递蒙皮权重，消除穿戴动效时的权重滞后。
+_避免用词_：默认刷权重、原态传权重
 
-**Bindpose Drift**:
-The positional mismatch between a `SkinnedMeshRenderer` mesh's rest bindposes after FBX re-import and the frozen transform coordinates of unpacked bones inside a Unity `.prefab`.
-_Avoid_: 骨骼错位, Prefab 不同步
+**绑定姿态漂移（Bindpose Drift）**：
+重导 FBX 更新网格绑定姿态后，Unity 解包预制件内冻结的旧骨骼坐标与新绑定姿态之间产生的位置偏差。
+_避免用词_：骨骼错位、预制件不同步
 
-**Rigid Hardware Attach**:
-Moving rigid ornaments such as buckles, clasps, or buttons via a pure rigid-body rotation and translation derived from surrounding cloth anchors so hard surfaces never stretch or skew.
-_Avoid_: 硬件随布变形, 直接贴合金属件
+**刚性硬件跟随（Rigid Hardware Attach）**：
+依据周围布料锚点求解纯刚体旋转与平移来定位金属扣具、铃铛或徽章，确保硬表面零拉伸畸变且贴合布面。
+_避免用词_：硬件随布变形、直接贴合金属件
 
-## Physics & Verification
+## 动骨与验收
 
-**Pivot Seesaw Trap**:
-A clipping failure where a PhysBone root hinge sits below a garment's upper edge, causing outward rotation to lever upper-inner vertices deeper into the body.
-_Avoid_: 碰撞体不够大, 根骨太低
+**枢轴跷跷板陷阱（Pivot Seesaw Trap）**：
+PhysBone 根铰链低于衣片上缘时，外摆旋转像跷跷板一样把上缘内侧顶点反而压进躯体深处的穿模现象。
+_避免用词_：碰撞体不够大、根骨太低
 
-**Decoupled Chain Collider**:
-Dedicated PhysBone colliders bound selectively to individual adjacent cloth chains so neighboring panels clear moving limbs without overtaking or crossing each other.
-_Avoid_: 共用碰撞体, 全链通用胶囊
+**解耦链碰撞体（Decoupled Chain Collider）**：
+为相邻布料骨链分别绑定专属碰撞体，使多片裙摆或袖片依次顺滑避让肢体而不互相反超交叉。
+_避免用词_：共用碰撞体、全链通用胶囊
 
-**Single-Region Deep Loop**:
-The mandatory diagnostic cadence of isolating one anatomical region, proving penetration red via 3D baked-mesh measurement, fixing, verifying green in **Cold-Start Play Mode**, and securing user acceptance before touching the next region.
-_Avoid_: 批量全修, 一次性全改
+**单区深挖闭环（Single-Region Deep Loop）**：
+每次仅锁定单一解剖区域，依次完成 3D 烘焙测红、修复、**冷启动 Play Mode** 测绿并获用户确认后再进入下一区域的工程节奏。
+_避免用词_：批量全修、一次性全改
 
-**Baked-Mesh Penetration Probe**:
-A deterministic 3D check that bakes posed garment and body meshes at runtime and measures exact signed surface distance and triangle-triangle intersections rather than relying on bone spacing or a single side view.
-_Avoid_: 肉眼看穿模, 骨骼间距校验
+**烘焙网格穿模探针（Baked-Mesh Penetration Probe）**：
+在运行态同时烘焙摆姿后的衣物与躯体网格，精确测量逐三角面有符号距离与相交面数的确定性检验方法，取代骨骼间距或单视角肉眼估算。
+_避免用词_：肉眼看穿模、骨骼间距校验

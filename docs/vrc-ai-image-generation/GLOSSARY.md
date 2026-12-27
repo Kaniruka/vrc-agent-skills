@@ -1,27 +1,27 @@
-# VRC AI Image Generation
+# VRC AI Image Generation 术语表
 
-Domain vocabulary for style-locked AI image synthesis, quota conservation, and transparent-background post-processing for stickers, character art, and custom UI icons.
+面向画风锁定 AI 出图、生图配额控制以及透明底防白晕后处理的核心领域语言。
 
-## Style Locking & Quota
+## 画风锁定与配额
 
-**One-Shot Style Gate**:
-Generating a single `2×2` calibration grid before any batch production so the user approves line weight, proportions, and character fidelity while spending only one quota unit.
-_Avoid_: 试画, 首张测试
+**单张定风门禁（One-Shot Style Gate）**：
+在进入批量生产前仅先生成 1 张 2×2 校准拼图，以单次额度确认线宽、比例与角色还原度后再放开批量。
+_避免用词_：试画、首张测试
 
-**Anchor Chaining**:
-Passing the latest user-approved 2D output image as the primary character and style lock for every subsequent batch grid to prevent style drift across turns.
-_Avoid_: 垫图连出, 参考链
+**锚点链式出图（Anchor Chaining）**：
+将上一张已验收通过的 2D 成品图作为主角色与主画风锁传入下一批生成，避免多轮出图画风漂移。
+_避免用词_：垫图连出、参考链
 
-**Prior Hijacking**:
-An image model substituting unwanted pretrained tropes (such as wings or rounded chibi lines) triggered by loaded keywords instead of literal geometric descriptions.
-_Avoid_: 提示词跑偏, 画风漂移
+**先验劫持（Prior Hijacking）**：
+提示词中的联想词根触发模型预训练刻板印象（如误长翅膀或把硬朗画风磨圆），压过原本期望的几何结构描述。
+_避免用词_：提示词跑偏、画风漂移
 
-**Zero-Quota Surgical Patch**:
-Fixing a localized defect on one cell of an otherwise approved grid via deterministic pixel scripting instead of spending another generation call to redraw the entire sheet.
-_Avoid_: 局部脚本修图, 省额度补救
+**零额度局部修补（Zero-Quota Surgical Patch）**：
+当整张已达标拼图中仅个别格子出现轻微局部瑕疵时，用确定性像素脚本定向修复而不额外消耗生图额度重画整张。
+_避免用词_：局部脚本修图、省额度补救
 
-## Cutout & Inspection
+## 抠图与验收
 
-**Border-Seeded Flood Cutout**:
-Removing white backgrounds by 4-neighbor BFS seeded strictly from the outer image border plus 2px outer-edge de-premultiplication, preserving internal white hair and accessories without dark-background white halos.
-_Avoid_: 阈值抠图, 魔棒去白底
+**外缘洪泛抠底（Border-Seeded Flood Cutout）**：
+仅从四条外边界发起四邻域广度优先去白底，并对外缘 2px 执行反预乘消白晕，完整保护角色内部白色头发与配饰。
+_避免用词_：阈值抠图、魔棒去白底

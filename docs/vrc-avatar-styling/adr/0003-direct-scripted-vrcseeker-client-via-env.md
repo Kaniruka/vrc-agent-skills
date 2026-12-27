@@ -1,12 +1,12 @@
-# Direct Scripted VRCSeeker Client Configured via `.env`
+# 通过本地 `.env` 驱动的内置 VRCSeeker 客户端脚本
 
-Instead of assuming every agent host (Antigravity, Claude Code, Codex, etc.) has the remote VRCSeeker / BOOTH Lens MCP manually registered in host settings, the skill ships a Python script client that connects directly to the VRCSeeker MCP endpoint using credentials loaded from a local `.env` file (`VRCSEEKER_API_KEY`, alongside `BOOTH_COOKIE`), with graceful degradation to local BOOTH search when no key is configured.
+不在技能中假设每个宿主（Antigravity、Claude Code、Codex 等）都已手工注册远程 VRCSeeker MCP，而是随技能附带 Python 客户端脚本，直接读取环境变量或未入库本地 `.env` 中的 `VRCSEEKER_API_KEY`（及 `BOOTH_COOKIE`）对接接口；未配置密钥时无缝降级至本地 BOOTH 并发检索。
 
-## Considered Options
+## 备选方案
 
-- **Host-managed MCP configuration only**: Rejected because each agent runtime configures remote Streamable HTTP MCP + Bearer headers differently, creating high setup friction and breaking cross-host portability.
+- **仅依赖各宿主手工配置远程 MCP**：未采用。不同运行时的 Streamable HTTP 与 Bearer 鉴权写法各异，接入摩擦大且破坏跨宿主可移植性。
 
-## Consequences
+## 影响
 
-- The skill distributes a `.env.example` template and ignores `.env` from version control to prevent credential leaks.
-- Hosts without built-in image generation still remain functional by degrading **Anchored Dressing** to a script-generated visual Lookboard PNG plus ready-to-use external try-on prompt packs.
+- 技能内提供 `.env.example` 模板并在 `.gitignore` 与 `pre-commit` 中双重拦截真实 `.env` 入库。
+- 不具备内置生图能力的宿主仍可通过脚本拼合 Lookboard 与外部试穿提示词包顺畅降级运行。

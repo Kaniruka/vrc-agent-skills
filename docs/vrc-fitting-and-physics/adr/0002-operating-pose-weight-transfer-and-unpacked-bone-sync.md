@@ -1,11 +1,11 @@
-# Operating-Pose Weight Transfer and Unpacked Prefab Bone Sync
+# 运行态目标体型权重传递与解包 Prefab 骨骼同步
 
-Transfer tight-garment skin weights at the avatar's actual wearing body-shape preset (rather than the unmorphed 0% basis) with `X = 0` center-seam weight welding, and run a mandatory post-FBX unpacked bone transform sync asserting `maxDrift == 0.00 mm` inside Unity `.prefab` assets. Transferring bra weights at 0% flat chest caused `+0.38` lag and `-6.60 mm` touch clipping at 50% bust, while re-importing FBXs left unpacked `FT_*` prefab bones frozen at 13–33 mm drift.
+紧身衣物的权重迁移必须在角色实际穿戴的目标体型形态键（而非 0% 平胸原始态）下执行并焊接 `X = 0` 中缝；每次从 Blender 重导 FBX 至含解包骨骼的 Unity 预制件后，必须执行骨骼变换同步并断言全网格漂移为 `0.00 mm`。此前在 0% 平胸态传权重导致 50% 胸围下出现 `+0.38` 权重滞后与 `-6.60 mm` 触碰半杯穿模，而重导 FBX 未同步解包骨骼曾造成 13–34 mm 撕拉错位。
 
-## Considered Options
+## 备选方案
 
-- **Keep FBX prefabs nested as live Model Prefab Variants without unpacking**: impractical when adding custom `VRCPhysBone` chains, colliders, and Modular Avatar hierarchy tweaks directly onto garment bones.
+- **始终保留未解包的嵌套 Model Prefab Variant**：未采用。为衣物骨骼直接挂载定制 `VRCPhysBone`、解耦碰撞体与 Modular Avatar 开关层级时通常必须解包编辑。
 
-## Consequences
+## 影响
 
-- Every Blender FBX re-export into an unpacked Unity prefab must be immediately followed by `audit_bindpose_drift.cs` (in check or sync mode) before visual or Play Mode verification.
+- 每次重导 FBX 后立即运行 `audit_bindpose_drift.cs`（审计或同步模式），确认 `0.00 mm` 漂移后再进入视觉与 Play Mode 验收。

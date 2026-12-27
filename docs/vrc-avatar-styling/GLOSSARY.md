@@ -1,47 +1,47 @@
-# VRC Avatar Styling
+# VRC Avatar Styling 术语表
 
-Domain language for turning a user's subjective VRChat character concept into a visually agreed, real-world reproducible Unity VRChat avatar build backed by verified BOOTH assets.
+将用户脑中的 VRChat 二次元角色构想，经 3D 素体锚定试穿达成视觉共识，并落地为真实可购 BOOTH 组件与 Unity 开工前改模蓝图的核心领域语言。
 
-## Core Concepts
+## 核心概念
 
-**Vibe Brief**:
-The user's subjective description of a desired VRChat persona — mood, aesthetic, palette, hairstyle, eye motifs, and clothing direction — that initiates styling.
-_Avoid_: 采购需求, 原始 prompt, 需求单
+**形象氛围简述（Vibe Brief）**：
+用户对目标 VRChat 角色的主观描述——包含气质、氛围、配色、发型、眼瞳特征与穿搭方向，是整个造型共创的起点。
+_避免用词_：采购需求、原始 prompt、需求单
 
-**Avatar Base**:
-A 3D VRChat female anime humanoid or kemonomimi base model onto which clothing, hair, accessories, and textures are assembled.
-_Avoid_: 底模, 人物模型, 角色
+**角色素体（Avatar Base）**：
+作为基础躯体与脸模、用于穿戴服装/发型/配饰/贴图的 3D VRChat 二次元人形或兽娘素体模型。
+_避免用词_：底模、人物模型、角色
 
-**Avatar Anchor**:
-Verified, clean 3D reference imagery (full-body and close-up face) of a specific **Avatar Base** that locks its face sculpt, proportions, and Unity `lilToon` rendering style during **Anchored Dressing**.
-_Avoid_: 白名单图, 封面原图, 参考图
+**素体锚点（Avatar Anchor）**：
+特定**角色素体**经核验、干净无干扰的 3D 全身与面部正面参考图，用于在**锚定试穿**中锁定脸模骨相、身形比例与 `lilToon` 渲染风格。
+_避免用词_：白名单图、封面原图、参考图
 
-**Visual Consensus**:
-The agreed checkpoint where the user confirms that the **Anchored Dressing** preview matches their **Vibe Brief**, unlocking finalization into a **Reproducible Blueprint**.
-_Avoid_: Gate 通过, 终选确认
+**视觉共识（Visual Consensus）**：
+用户明确认可**锚定试穿**预览已契合其**形象氛围简述**的里程碑节点，达成后方可收口生成**可复现蓝图**。
+_避免用词_：Gate 通过、终选确认
 
-## Visual Alignment & Assembly
+## 视觉对齐与交付
 
-**Anchored Dressing**:
-Reference-anchored image editing applied to an **Avatar Anchor** to preview styling changes on that exact **Avatar Base**; strictly excludes text-to-image generation from scratch.
-_Avoid_: AI 直出, 纯文生图, 概念立绘
+**锚定试穿（Anchored Dressing）**：
+严格基于**素体锚点**执行参考图编辑以预览换装效果，排除脱离素体的从零文生图直出。
+_避免用词_：AI 直出、纯文生图、概念立绘
 
-**Concept Dressing**:
-A form of **Anchored Dressing** that edits a 3D **Avatar Anchor** to visualize an abstract **Vibe Brief** before locking specific BOOTH items, producing a 3D visual cue for reverse-searching real assets.
-_Avoid_: 2D 概念图, 自由生图
+**概念试穿（Concept Dressing）**：
+在锁定具体 BOOTH 单品前，基于 3D **素体锚点**将抽象**形象氛围简述**具象为 3D 试穿图，作为视觉反搜现实组件的线索。
+_避免用词_：2D 概念图、自由生图
 
-**Grounded Try-On**:
-A form of **Anchored Dressing** where every visible outfit, hairstyle, or eye texture is anchored to a verified real BOOTH asset, proving that the agreed look can be reproduced in Unity.
-_Avoid_: 买家秀模拟, 买前预览
+**实装试穿（Grounded Try-On）**：
+画面中每一件可见服装、发型与眼瞳均锚定真实已核验 BOOTH 商品的**锚定试穿**，证明共识外观可在 Unity 中现实复现。
+_避免用词_：买家秀模拟、买前预览
 
-**Reproducible Blueprint**:
-The final pre-Unity deliverable produced after **Visual Consensus** — containing the agreed preview, verified BOOTH asset list with exact purchase variations, color-matching recipes, and MochiFitter/Unity assembly guidance.
-_Avoid_: 避坑报告, 购物清单, Unity 工程
+**可复现蓝图（Reproducible Blueprint）**：
+达成**视觉共识**后的 Unity 开工前最终交付物，包含定妆图、含精确规格的 BOOTH 采购清单、改色配方与装配指引。
+_避免用词_：避坑报告、购物清单、Unity 工程
 
-**Contact Sheet**:
-A script-generated grid image of candidate BOOTH thumbnails annotated with item numbers, prices, wishlist counts, and compatibility badges, used for low-cost visual vetting and optional slot-level browsing.
-_Avoid_: 缩略图拼盘, 商品卡片图
+**联系表看版（Contact Sheet）**：
+由脚本自动拼合候选 BOOTH 商品缩略图，并标注编号、真实价格、喜欢数与适配标牌的低成本视觉排雷拼图。
+_避免用词_：缩略图拼盘、商品卡片图
 
-**Assembly Manifest**:
-The machine-readable JSON companion to a **Reproducible Blueprint** capturing exact BOOTH IDs, purchase variation names, MochiFitter source-to-target mappings, target hex colors, and mesh toggle notes for downstream Unity assembly.
-_Avoid_: 配置文件, 蓝图 JSON
+**装配清单（Assembly Manifest）**：
+与**可复现蓝图**配套的机器可读结构化清单，记录精确商品 ID、规格名、跨素体转换映射、目标色值与原素体网格隐藏备注。
+_避免用词_：配置文件、蓝图 JSON

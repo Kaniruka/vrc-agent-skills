@@ -1,31 +1,31 @@
-# VRC Menu and Params
+# VRC Menu and Params 术语表
 
-Domain vocabulary for VRChat Expressions Menu architecture, toggle framework selection, 256-bit parameter budgeting, localization, and zero-quota icon production.
+面向 VRChat 表情轮盘菜单架构、开关体系选型、256-bit 参数瘦身、本地化与零额度图标制作的核心领域语言。
 
-## Menu & Toggle Architecture
+## 菜单与参数
 
-**Frozen Node**:
-A Hierarchy menu GameObject carrying functional components, descendant renderers, AnimationClip path bindings, or MA `referencePath` targets whose object name must stay unchanged while only its display `label` is localized.
-_Avoid_: 不能改名的物体, 受保护节点
+**冻结节点（Frozen Node）**：
+Hierarchy 中携带功能组件、子渲染器、动画路径绑定或 MA 相对路径引用的菜单物体；改中文时保持原物体名不变，仅改显示标签。
+_避免用词_：不能改名的物体、受保护节点
 
-**External Menu Isolation**:
-Copying a referenced external menu asset and its nested submenu chain into an avatar-owned submenu directory before editing so shared originals remain untouched.
-_Avoid_: 子菜单备份, 独立菜单
+**外部菜单隔离（External Menu Isolation）**：
+修改被引用的外部菜单资产前，将其及多层嵌套子菜单链整体复制为角色独立副本并重连指针，避免波及共享原资产的其他角色。
+_避免用词_：子菜单备份、独立菜单
 
-**Master Layout Controller**:
-A non-destructive root menu organizer using install-target placeholders to sort and group plugin menus into at most 8 items per page without moving original plugin objects.
-_Avoid_: 菜单整理文件夹, 根菜单重排
+**总控布局节点（Master Layout Controller）**：
+挂载在角色根下的非破坏菜单编排容器，借由安装目标占位符将各插件菜单归类排序至每页不超过 8 格，而无需移动原插件物体。
+_避免用词_：菜单整理文件夹、根菜单重排
 
-**Safe Parameter Neutralization**:
-Disabling an Animator layer's weight and resetting its default parameter value before removing a synced parameter so defaulting to `0` never triggers unintended body or outfit morphs.
-_Avoid_: 直接删参数, 精简参数表
+**安全删参中和（Safe Parameter Neutralization）**：
+从同步参数表移除参数前，先将对应动画层权重归零并还原默认中位值，防止参数回落为 0 触发意外体态或服装变形。
+_避免用词_：直接删参数、精简参数表
 
-## Zero-Quota Icons
+## 零额度图标
 
-**Black-White Differential Cutout**:
-Rendering a 3D item twice—against pure black and pure white—to solve exact per-pixel alpha and un-premultiplied foreground color with zero edge halo on dark radial menus.
-_Avoid_: 透明渲染, 抠图去白边
+**黑白双底差分扣底（Black-White Differential Cutout）**：
+同一机位下分别以纯黑与纯白背景渲染两次 3D 实物，精确反算逐像素透明度与前景本色，消除深色轮盘边缘白晕。
+_避免用词_：透明渲染、抠图去白边
 
-**BlendShape Differential Isolation**:
-Baking a multi-part mesh before and after enabling a single `<part>_off` BlendShape to isolate only the displaced triangles belonging to that item for icon framing.
-_Avoid_: 拆零件截图, 单独拍部件
+**形态键差分孤立（BlendShape Differential Isolation）**：
+分别烘焙关闭前与开启单一隐藏形态键后的网格，仅保留产生顶点位移的三角形以精准框选合模中的独立小饰件。
+_避免用词_：拆零件截图、单独拍部件

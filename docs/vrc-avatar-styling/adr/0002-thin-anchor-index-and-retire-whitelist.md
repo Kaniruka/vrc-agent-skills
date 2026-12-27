@@ -1,12 +1,12 @@
-# Thin Anchor Index Repo with On-Demand Local Cache
+# 轻量锚点索引与按需本地缓存（退役手工白名单）
 
-The skill repository stores only lightweight metadata (`anchor_index.json` with BOOTH IDs, verified image indices, and face crop coordinates) instead of bundling raw BOOTH product images (~50 MB across 39 bases), and retires the manual `avatar-whitelist.md` hard-block. All 39 indexed **Avatar Bases** are unlocked out of the box, while anchor images are fetched and prepared into a local cache on first use.
+仓库仅跟踪轻量级元数据索引（`anchor_index.json`，记录 39 款素体的 BOOTH ID、精选图序号与脸部裁切坐标），不再打包约 50 MB 的原始商品图，并退役手工维护的 `avatar-whitelist.md` 硬门禁。全部 39 款已索引**角色素体**开箱即用，首次使用时自动下载并裁切至本地缓存。
 
-## Considered Options
+## 备选方案
 
-- **Bundled 50 MB raw image library + manual whitelist**: Rejected because it bloats portable skill distribution, carries third-party image redistribution risk, and created a zero-ready deadlock (`avatar-whitelist.md` drifted behind `anchor_index.json`).
+- **随仓库打包 50 MB 原始图库 + 手工白名单**：未采用。会显著膨胀技能分发体积、带来第三方原图再分发风险，且曾因白名单滞后于索引导致 0 款可用素体的流程死锁。
 
-## Consequences
+## 影响
 
-- First-time use of a given **Avatar Base** incurs a short one-time download/crop step into local cache.
-- Raw BOOTH covers with multi-figure layouts or foreground text still require a defined cleaning/cropping step before serving as high-fidelity **Avatar Anchors**.
+- 首次使用某款**角色素体**时会产生一次短暂的本地下载与裁切缓存开销。
+- 含多体并排或前景大字的原始封面仍依赖裁切清洗步骤才能成为高质量**素体锚点**。

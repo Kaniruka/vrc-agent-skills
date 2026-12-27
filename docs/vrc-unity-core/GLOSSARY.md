@@ -1,29 +1,29 @@
-# VRC Unity Core
+# VRC Unity Core 术语表
 
-Shared domain vocabulary for Unity VRChat avatar engineering via MCP, covering non-destructive build truth, asset isolation, and runtime safety gates.
+面向 Unity + MCP VRChat 改模共享底座的核心领域语言，界定非破坏编译态、资产隔离与运行时安全门禁。
 
-## Core Concepts
+## 核心概念
 
-**Active Avatar**:
-The enabled `VRCAvatarDescriptor` root GameObject in the open Unity scene that is the sole target of an editing session.
-_Avoid_: 当前模型, 场景主角
+**激活角色（Active Avatar）**：
+当前打开的 Unity 场景中处于启用状态、挂载 `VRCAvatarDescriptor` 且作为本次修改唯一目标的角色根节点。
+_避免用词_：当前模型、场景主角
 
-**Asset Isolation**:
-Duplicating any shared material, texture, mesh, menu, or parameter asset into an avatar-owned copy before modification so sibling avatars in the same scene remain byte-identical.
-_Avoid_: 备份一份, 防误改
+**资产隔离（Asset Isolation）**：
+修改任何被同场景其他角色共用的材质、贴图、网格、菜单或参数资产前，先复制为目标角色专属副本，保证未动角色字节级不变。
+_避免用词_：备份一份、防误改
 
-**Compiled Truth**:
-The actual avatar hierarchy, meshes, menus, parameters, and shaders produced after NDMF, Modular Avatar, and AAO execute during build or Play Mode, as opposed to raw Edit Mode scene state.
-_Avoid_: 运行效果, 最终场景
+**编译态真账（Compiled Truth）**：
+经 NDMF、Modular Avatar 与 AAO 在构建或 Play Mode 实际编译后产出的真实层级、网格、菜单、参数与着色器状态，而非原始 Edit Mode 静态场景。
+_避免用词_：运行效果、最终场景
 
-**Single Backup**:
-The lone byte-level pre-edit snapshot stored outside Unity's asset folder for clean rollback without triggering asset re-imports.
-_Avoid_: 多重备份, `.ops` 备份
+**单份备份（Single Backup）**：
+改动前留存在 Unity 资源目录之外的唯一一份字节级回退快照，既支持无损回滚又不触发编辑器重复导入。
+_避免用词_：多重备份、冗余备份
 
-**Cold-Start Play Mode**:
-Entering Unity Play Mode fresh from saved scene and prefab assets so NDMF compiles and initializes PhysBones, Animators, and GestureManager from their true rest state.
-_Avoid_: 热重载测试, 运行态调参
+**冷启动 Play Mode（Cold-Start Play Mode）**：
+从已保存的场景与预制件全新进入 Play Mode，使 NDMF 从真实静息姿态初始化 PhysBone、Animator 与 GestureManager。
+_避免用词_：热重载测试、运行态直接调参
 
-**Closing Gate**:
-The mandatory end-of-task verification sequence confirming visual inspection, zero new Console errors after exiting Play Mode, intact SHA256 hashes on untouched shared assets, and a clean saved scene.
-_Avoid_: 收尾检查, 保存退出
+**收尾门禁（Closing Gate）**：
+任务结束前的必经核验序列：视觉目检通过、退出 Play Mode 后 Console 零新增报错、受保护共享原文件 SHA256 一致，且场景已干净保存。
+_避免用词_：收尾检查、保存退出

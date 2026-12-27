@@ -1,8 +1,8 @@
-# NDMF+AAO Compiled VRAM Truth and No-Rotation UV Repacking
+# NDMF+AAO 编译态显存真账与不旋转 UV 重排
 
-Measure before/after texture VRAM exclusively on an in-memory NDMF + AAO compiled clone (`AvatarProcessor.ProcessAvatar` + `AvatarPerformance.CalculatePerformanceStats`), and forbid rotating UV islands during repacking or atlas merging. Raw scene scans miscount textures stripped by AAO or cloned by `Light Limit Changer`, while rotating UV islands 90° breaks original FBX tangent bases (`mesh.tangents`) and flips normal-map shading.
+优化前后的贴图显存与材质槽位一律以纯内存 NDMF + AAO 编译克隆体测算结果为准，且 UV 切割重排与单品合图仅允许平移与等比缩放、禁止旋转 UV 岛。原始场景扫描会把 AAO 自动剥离的僵尸贴图算作基线、又会漏掉 `Light Limit Changer` 构建期克隆的贴图，而将 UV 岛旋转 90° 会破坏原 FBX 切线空间方向导致法线明暗翻转。
 
-## Consequences
+## 影响
 
-- Any optimization on avatars with toggled outfits must report both default compiled VRAM and full-outfit/dependency totals.
-- UV repacking scripts use translation and uniform scaling only, preserving tangent vectors across normal-mapped meshes.
+- 含多套默认关闭服装或换色变体的角色，审计时需同时列出默认编译态与全服装/全量依赖两套口径。
+- UV 重排脚本保持 `rotation = false`，确保法线贴图零明暗畸变。

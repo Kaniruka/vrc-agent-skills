@@ -1,12 +1,12 @@
-# Replace Static HTML 2-Hop Graph Crawl with VRCSeeker Visual Neighbor Search
+# 以 VRCSeeker 视觉近邻搜索取代静态 HTML 二跳抓店
 
-We retire the static HTML 2-hop cross-shop crawler (`booth_fetch.py expand`) and replace style-neighbor discovery with VRCSeeker visual similarity search (`search_by_image` / `search_by_image_url`) plus targeted single-shop scanning (`booth_fetch.py shop`). Live testing showed BOOTH's cross-shop recommendations are client-side rendered and absent from static HTML, causing `expand` to spend ~37s returning 0 cross-shop items while mistaking shader/avatar author links (`lilxyzw`, `komado`) and BOOTH's ad host (`s6.booth.pm`) for related clothing shops.
+退役静态 HTML 跨店二跳爬虫（`booth_fetch.py expand`），改用 VRCSeeker 视觉相似度搜索（`search_by_image` / `search_by_image_url`）配合定向单店扫描（`booth_fetch.py shop`）完成同风格挖宝。实测证实 BOOTH 跨店推荐为客户端 JS 动态渲染，静态 HTML 抓店耗时 ~37 秒产出 0 条有效跨店商品，反而把着色器/素体作者店（`lilxyzw`、`komado`）及广告图域（`s6.booth.pm`）误判为关联服装店。
 
-## Considered Options
+## 备选方案
 
-- **Add Playwright headless browser to scrape JS-rendered recommendations**: Rejected because bundling Chromium/Playwright adds heavy runtime fragility and hundreds of megabytes of dependencies while still yielding noisy graph hops compared to visual-embedding search over 30,000+ indexed 3D items.
+- **引入 Playwright 无头浏览器抓取 JS 推荐轮播**：未采用。捆绑数百 MB Chromium 依赖重、运行脆弱，且推荐图谱噪声远高于对 30,000+ 已索引 3D 商品直接做视觉向量检索。
 
-## Consequences
+## 影响
 
-- Deep-dive discovery ("find more items with this vibe") is faster, visually grounded, and requires zero browser automation when `VRCSEEKER_API_KEY` is configured.
-- Without a VRCSeeker key, discovery gracefully falls back to concurrent `booth_fetch.py discover` + single-shop scanning (`shop`).
+- 配置 `VRCSEEKER_API_KEY` 后，同风格延展查找更快、更贴视觉且零浏览器依赖。
+- 无 Key 环境下优雅回退为并发 `booth_fetch.py discover` 加单店扫描。

@@ -1,31 +1,31 @@
-# VRC Texture Opt
+# VRC Texture Opt 术语表
 
-Domain vocabulary for VRChat texture VRAM budgeting, lossless/controlled compression, UV repacking, and dual-axis visual quality verification.
+面向 VRChat 贴图显存预算、有控压缩与提档、UV 切割重排及双轴画质验收的核心领域语言。
 
-## Budgeting & Formats
+## 预算与格式
 
-**NDMF+AAO VRAM Truth**:
-Actual upload-time texture memory and material slot counts computed after running in-memory NDMF and AAO compilation, excluding stripped dead textures and including plugin-baked clones.
-_Avoid_: 原始显存, 场景贴图总量
+**NDMF+AAO 显存真账（NDMF+AAO VRAM Truth）**：
+在纯内存 NDMF 与 AAO 编译克隆体上测得的真实上传显存与材质槽数，剔除被剥离的僵尸贴图并计入插件烘焙副本。
+_避免用词_：原始显存、场景贴图总量
 
-**Optimization Tier**:
-One of three user-selected quality-to-VRAM targets—Tier B (Visual-First), Tier A (Balanced), or Tier C (Aggressive)—each binding strict per-category resolution caps and visual degradation thresholds.
-_Avoid_: 压缩档位, 清晰度模式
+**优化档位（Optimization Tier）**：
+由用户拍板的显存与画质目标分档——B 档保值（视觉优先）、A 档平衡与 C 档极致，各档绑定严格的分辨率上限与退化阈值。
+_避免用词_：压缩档位、清晰度模式
 
-**Effective Alpha Audit**:
-Inspecting uncompressed disk PNG bytes directly to confirm whether all pixels have `Alpha == 255` before stripping the alpha channel (`DXT5` → `DXT1`) for 50% VRAM savings.
-_Avoid_: 去透明通道, 查 Alpha
+**有效透明审计（Effective Alpha Audit）**：
+直接读取磁盘未压缩原图字节，核验全图是否全为不透明像素后再决定剥离透明通道实现显存减半。
+_避免用词_：去透明通道、查 Alpha
 
-## Repacking & Verification
+## 重排与验收
 
-**No-Rotation UV Repack**:
-Packing cropped or merged UV islands using translation and uniform scaling only so original FBX tangent vectors remain aligned with normal maps.
-_Avoid_: 自动排 UV, 智能展图
+**不旋转 UV 重排（No-Rotation UV Repack）**：
+裁切或合图时仅对 UV 岛做平移与等比缩放而不旋转，保证原网格切线方向与法线贴图严格一致。
+_避免用词_：自动排 UV、智能展图
 
-**Dual-Axis Verification**:
-Independent pass/fail grading along a quantitative pixel-difference axis (connected-component error bounds at fixed camera poses) and a qualitative 2×/4× close-up inspection axis on hair, fabric, eyes, and seams.
-_Avoid_: 前后对比截图, 目检验收
+**双轴验收（Dual-Axis Verification）**：
+分别按固定机位像素差连通域（量化轴）与发丝/织物/眼部/接缝 2×–4× 放大目检（细节轴）独立判定，任一轴不达标即不通过。
+_避免用词_：前后对比截图、目检验收
 
-**Tight Per-Module Loop**:
-Optimizing, re-importing, verifying visually, and reporting one material module at a time so any artifact triggers an isolated single-module rollback instead of batch rework.
-_Avoid_: 逐个优化, 分批处理
+**单模块短闭环（Tight Per-Module Loop）**：
+每次仅优化、导入、近景目检并汇报单个材质模块，发现瑕疵立刻单模块回退，杜绝攒批翻车。
+_避免用词_：逐个优化、分批处理

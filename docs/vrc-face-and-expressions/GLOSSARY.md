@@ -1,35 +1,35 @@
-# VRC Face and Expressions
+# VRC Face and Expressions 术语表
 
-Domain vocabulary for non-destructive facial sculpting, expression animation timing, headpat contact interaction, and face-tracking safety across ABF, FaceEmo, and FT frameworks.
+面向非破坏常驻捏脸、表情动画节奏、抚摸触碰交互以及 ABF / FaceEmo / 面捕框架协同的核心领域语言。
 
-## Sculpting & Safety
+## 捏脸与安全
 
-**Sculpt-Safe BlendShape**:
-A facial BlendShape on the head mesh confirmed to have zero runtime overrides from `VRCAvatarDescriptor` EyeLook/LipSync/FT bindings or active Animator clips.
-_Avoid_: 可捏形态键, 闲置滑条
+**安全可捏形态键（Sculpt-Safe BlendShape）**：
+经实测确认未被 `VRCAvatarDescriptor` 原生眼动/口型/面捕绑定，也未被任何活跃动画层驱动的脸部常驻形态键。
+_避免用词_：可捏形态键、闲置滑条
 
-**Four-Axis Mix**:
-Composing custom facial variants across four orthogonal aesthetic axes—bone contour, eye expression, lash density, and lip/brow mood—from a multi-style comparison gallery.
-_Avoid_: 自由微调, 混搭模板
+**四轴混搭（Four-Axis Mix）**：
+从多风格对比画廊出发，沿脸型骨相、眼型神态、睫毛瞳光与唇眉情绪四条独立美学轴自由重组定制面型。
+_避免用词_：自由微调、混搭模板
 
-**Double-Subtraction Distortion**:
-Eye-closing collapse caused when `Avatar Blink Fix` applies inverse-shape compensation to expression clips that already zero out the sculpted base eyelid shapes.
-_Avoid_: ABF 崩眼, 闭眼过头
+**双重扣减畸变（Double-Subtraction Distortion）**：
+当 `Avatar Blink Fix` 对本身已清零捏脸眼皮形态键的表情剪辑再次叠加反向补偿时，引发的闭眼塌陷与眼睑扭曲。
+_避免用词_：ABF 崩眼、闭眼过头
 
-**Double-Close Burying**:
-Eyelashes sinking into the lower eyelid when a face-tracking framework injects its own full-closure `EyeClosed` BlendShape on top of residual `blink`/`smile` curves in adapted clips.
-_Avoid_: 面捕闭眼穿模, 睫毛消失
+**双重闭合埋睫毛（Double-Close Burying）**：
+面捕框架构建期注入的原生全闭眼形态键与适配剪辑里残留的眨眼/微笑曲线叠加，导致闭眼过度、睫毛扎入下眼皮的现象。
+_避免用词_：面捕闭眼穿模、睫毛消失
 
-## Expressions & Contacts
+## 表情与触碰
 
-**Symmetric Exit Invariant**:
-The state-machine rule requiring every entry condition that pauses face tracking to have its exact logical negation on the zero-delay return transition, eliminating high-frequency oscillation.
-_Avoid_: 退出条件补齐, 防闪烁补丁
+**对称退出不变量（Symmetric Exit Invariant）**：
+要求暂停面捕的每一项进入条件都在零延迟返回转移上配备严格逻辑反条件的状态机约束，用以根除高频闪烁。
+_避免用词_：退出条件补齐、防闪烁补丁
 
-**Instant Pose Clip**:
-A zero-duration (`0.000s`) facial expression clip whose BlendShape values snap uniformly at transition speed rather than dragging over a multi-second timeline.
-_Avoid_: 快速表情, 无时长动画
+**瞬时姿态剪辑（Instant Pose Clip）**：
+时长为零（`0.000s`）的静态表情动画剪辑，使组合表情按统一过渡速率切换而不被多秒时间轴拖慢。
+_避免用词_：快速表情、无时长动画
 
-**Contact Clearance**:
-Physical non-overlap between a trigger contact receiver (such as headpat proximity) and its cancel receiver in compiled world space, ensuring intended touches trigger reliably.
-_Avoid_: 碰撞体调大, 摸头范围
+**触碰净空（Contact Clearance）**：
+触发型触碰接收器（如抚摸接近球）与取消型接收器在编译态世界空间中保持非重叠净间隙，确保正常抚摸稳定触发。
+_避免用词_：碰撞体调大、摸头范围

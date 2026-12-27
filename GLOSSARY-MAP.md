@@ -1,8 +1,8 @@
-# Glossary Map
+# 领域术语表索引
 
-本仓库按技能划分领域上下文；每个技能的术语表位于 `docs/<skill>/GLOSSARY.md`，系统级架构决策位于 [docs/adr/](docs/adr/)。
+本仓库按技能划分领域上下文；每个技能的术语表位于 `docs/<skill>/GLOSSARY.md`，合集级架构决策位于 [docs/adr/](docs/adr/)。
 
-## Contexts
+## 领域上下文
 
 | 技能上下文 | 术语表 | 决策记录（ADR） |
 | :--- | :--- | :--- |
@@ -15,9 +15,9 @@
 | `vrc-avatar-styling` | [docs/vrc-avatar-styling/GLOSSARY.md](docs/vrc-avatar-styling/GLOSSARY.md) | [docs/vrc-avatar-styling/adr/](docs/vrc-avatar-styling/adr/) |
 | `vrc-ai-image-generation` | [docs/vrc-ai-image-generation/GLOSSARY.md](docs/vrc-ai-image-generation/GLOSSARY.md) | — |
 
-## Relationships
+## 上下文关系
 
-- **`vrc-avatar-styling` → `vrc-fitting-and-physics` / `vrc-shading-and-color`**：造型共创交付 **Reproducible Blueprint** 与 **Assembly Manifest** 后，常规穿戴与改色进入 `vrc-shading-and-color`，自定义异形件或跨模移植移交 `vrc-fitting-and-physics`。
-- **All Unity Skills → `vrc-unity-core`**：全部 Unity 专项技能共享 **Active Avatar**、**Asset Isolation**、**Compiled Truth**、**Single Backup**、**Cold-Start Play Mode** 与 **Closing Gate** 约束。
-- **`vrc-fitting-and-physics` / `vrc-shading-and-color` → `vrc-texture-opt`**：拆件合图与 Tier 3 新贴图遵循 **No-Rotation UV Repack** 与 **NDMF+AAO VRAM Truth** 判据。
-- **`vrc-menu-and-params` → `vrc-ai-image-generation`**：轮盘图标默认零额度 3D/矢量产出；仅当用户点名 AI Q 版插画图标时手动调用 `/vrc-ai-image-generation`。
+- **`vrc-avatar-styling` → `vrc-fitting-and-physics` / `vrc-shading-and-color`**：造型共创交付可复现蓝图与装配清单后，常规穿戴与调色进入 `vrc-shading-and-color`，异形件建模或跨模移植移交 `vrc-fitting-and-physics`。
+- **全部 Unity 技能 → `vrc-unity-core`**：所有 Unity 专项技能共享激活角色、资产隔离、编译态真账、单份备份、冷启动 Play Mode 与收尾门禁约定。
+- **`vrc-fitting-and-physics` / `vrc-shading-and-color` → `vrc-texture-opt`**：拆件合图与 Tier 3 贴图改造遵循不旋转 UV 重排与 NDMF+AAO 显存真账判据。
+- **`vrc-menu-and-params` → `vrc-ai-image-generation`**：轮盘图标默认采用零额度 3D/矢量产出；仅当用户明确点名 AI Q 版插画图标时手动调用 `/vrc-ai-image-generation`。

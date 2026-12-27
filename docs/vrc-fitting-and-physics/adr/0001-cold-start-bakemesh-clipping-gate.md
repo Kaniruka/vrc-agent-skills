@@ -1,8 +1,8 @@
-# Cold-Start Play Mode and 3D Baked-Mesh Clipping Gate
+# 冷启动 Play Mode 与 3D `BakeMesh` 穿模验收门禁
 
-Require all clipping and PhysBone fixes to pass a cold-start Play Mode 3D `BakeMesh` signed-penetration and triangle-overlap probe (`0` penetrating vertices in the contact region) plus axial-along-surface close-up renders before acceptance. Hot-swapping `pb.enabled = false; pb.enabled = true` in a posed state corrupts PhysBone rest orientation, and single-angle side views or bone-to-bone spacing checks caused a `-38.94 mm` seated-skirt false positive.
+要求全部穿模与 PhysBone 修复必须在冷启动 Play Mode 下通过 3D `BakeMesh` 有符号穿透与三角面求交检测（接触区穿透顶点数为 `0`），并配合沿接触面轴向特写目检后才能验收。在摆姿状态下热开关 `pb.enabled` 会把当前弯折姿态污染为静息姿态，而仅凭骨骼间距或单侧视角曾在坐姿裙摆修复中放行 `-38.94 mm` 的严重穿模。
 
-## Consequences
+## 影响
 
-- Every PhysBone or collider adjustment must exit Play Mode, save to the prefab, and re-enter Play Mode cold before verification.
-- Multi-pose regressions (Standing, Seated, AFK, and relevant gestures or walk acceleration) are validated together so fixing one pose never introduces an inverted fold in another.
+- 每次修改 PhysBone 或碰撞体后，必须退出 Play Mode、保存预制件并全新冷启动 Play Mode 再做验证。
+- 涉及多姿态的部位（站立、坐姿、AFK、手势或行走惯性）必须联验，防止修好一种姿态却在另一种姿态引发反翻或折痕。

@@ -1,8 +1,8 @@
-# Reference-Anchored Dressing Only (No From-Scratch Generation)
+# 全链路参考锚定试穿（排除从零直出）
 
-Every image generation step in `vrc-avatar-styling` must be reference-anchored image editing built on a verified 3D **Avatar Anchor** (or an exact UV texture reference for custom eye textures); pure text-to-image generation from scratch is forbidden. Without an anchor, generative models drift off the target **Avatar Base**'s face sculpt, body proportions, and Unity `lilToon` shading, creating looks that cannot be reproduced in Unity VRChat.
+`vrc-avatar-styling` 中每一次生图均须以经核验的 3D **素体锚点**（或定制眼瞳的精确 UV 底图）为参考执行图像编辑，排除脱离素体的纯文生图直出。失去 3D 素体锚点后，生图模型会偏离目标**角色素体**的脸型骨相、身形比例与 `lilToon` 渲染质感，产出在 Unity VRChat 中无法复现的空想立绘。
 
-## Consequences
+## 影响
 
-- Clean, single-figure, pure-white-background 3D **Avatar Anchors** are a prerequisite for reliable visual alignment (raw multi-figure or text-heavy BOOTH covers cannot be fed directly without preprocessing).
-- Delivery remains bounded to a pre-Unity **Reproducible Blueprint** (with optional UV-anchored eye texture editing when ready-made BOOTH textures lack requested motifs), excluding automated Unity project manipulation.
+- 单人、纯白底、干净无字的高清 3D **素体锚点**是稳定视觉对齐的前置条件（多体并排或满屏大字的原始 BOOTH 封面须先预处理裁切）。
+- 本技能交付边界止于 Unity 开工前的**可复现蓝图**（含按需 UV 锚定眼瞳编辑），不直接操作 Unity 工程。

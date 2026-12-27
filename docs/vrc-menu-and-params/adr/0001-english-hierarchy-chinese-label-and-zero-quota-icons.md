@@ -1,8 +1,8 @@
-# English Hierarchy Names, Chinese Display Labels, and Zero-Quota Default Icons
+# 物体英文名、菜单中文显示与默认零额度图标策略
 
-Keep editable Hierarchy menu GameObjects in clean ASCII PascalCase while writing Chinese display text to `ModularAvatarMenuItem.label`, `Control.name`, and `MenuFolder.menuName`, and default missing icon generation to zero-quota 3D black-white differential renders or PowerShell vector silhouettes rather than AI image generation. Renaming Hierarchy nodes with `/` or touching frozen functional nodes breaks AnimationClip and MA `referencePath` bindings, while AI generation burns quota and introduces white halos unless specifically requested for illustrated Q-style icons.
+可编辑的 Hierarchy 菜单节点统一保持纯英文 PascalCase 命名，中文显示名写入 `ModularAvatarMenuItem.label`、`Control.name` 与 `MenuFolder.menuName`；缺失菜单图标默认优先走零额度 3D 黑白双底差分渲染或 PowerShell 矢量剪影，而非消耗配额的 AI 生图。带 `/` 或乱改受组件/动画/路径保护的节点名会破坏绑定，而 AI 生图成本高且在深色轮盘上易留白晕。
 
-## Consequences
+## 影响
 
-- Every menu edit runs `scan_menu_items.cs` first to classify Frozen Nodes before renaming.
-- Illustrated AI icons are explicitly delegated to the user-invoked `/vrc-ai-image-generation` skill.
+- 每次批量汉化前先运行 `scan_menu_items.cs` 识别四类冻结节点，保证冻结节点仅改显示名不改物体名。
+- 仅当用户明确点名 AI Q 版插画风图标时，才手动转交 `/vrc-ai-image-generation`。

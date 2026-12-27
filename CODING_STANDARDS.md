@@ -1,23 +1,24 @@
-# Coding and Authoring Standards
+# 编码与技能编写规范
 
-Mechanical invariants (frontmatter schema, description length budget `<= 140` chars, relative links, stale/retired names, hardcoded local paths, live secret patterns, CodeDom C# 6 syntax, PowerShell UTF-8 BOM, and index parity) are enforced deterministically by [tools/check_collection.py](tools/check_collection.py) and CI. This document covers **judgement-call standards** enforced during `/code-review`.
+所有机械可判定的约束（frontmatter 合法性、自动触发描述长度 `<= 140` 字、相对链接完整性、旧名/退役名拦截、本机个人路径与真实密钥扫描、C# 脚本 CodeDom C# 6 语法安全、PowerShell UTF-8 BOM 及索引一致性）均由 [tools/check_collection.py](tools/check_collection.py) 与 CI 自动拦截。本文件仅收录需在 `/code-review` 中做**主观判断**的规范。
 
-## 1. Skill Authoring (`skills/*/SKILL.md` and `references/*.md`)
+## 1. 技能文档（`skills/*/SKILL.md` 与 `references/*.md`）
 
-- **Single source of truth for shared rules**: Shared Unity/MCP runtime rules (isolation, Single Backup, CodeDom, Console baseline, SaveScene, RenderTexture cleanup, Play Mode harness) belong exclusively in `skills/vrc-unity-core/`. Sibling Unity skills reference `vrc-unity-core` in one line instead of restating them.
-- **Progressive disclosure**: Keep `SKILL.md` focused on workflow steps, completion criteria, and crisp context pointers; push deep parameter tables, troubleshooting matrices, and edge cases into `references/*.md`.
-- **Positive target phrasing**: State the desired action affirmatively; reserve prohibitions for hard safety guardrails and pair every prohibition with its positive alternative.
-- **Checkable completion criteria**: Every numbered workflow step ends with an observable, verifiable completion criterion.
-- **Zero no-ops**: Cut instructions the model already follows by default instead of padding documents.
+- **共享底座单一事实源**：Unity/MCP 通用底座约束（资产隔离、Single Backup、CodeDom、Console 基线、保存场景、RenderTexture 释放、Play Mode 驱动）只写在 `skills/vrc-unity-core/`；其余 Unity 技能用一行指针引用，避免重复铺陈。
+- **渐进披露**：`SKILL.md` 聚焦执行步骤、完成判据与精准触发指针；将长参数表、排坑速查与边缘特例下沉到 `references/*.md`。
+- **正向目标表达**：优先直接陈述应当执行的目标动作；仅在硬性安全护栏处使用禁令，并紧跟正向替代做法。
+- **可核查的完成判据**：每个编号步骤均以明确、可验证的客观状态收尾。
+- **清除无用废话**：删除模型默认已经遵守的空泛指令，保持每行有效。
 
-## 2. Domain Modeling (`docs/<skill>/GLOSSARY.md` and `adr/`)
+## 2. 领域模型与开发文档（`docs/<skill>/GLOSSARY.md` 与 `adr/`）
 
-- **Pure vocabulary in glossaries**: `GLOSSARY.md` defines domain concepts and `_Avoid_` synonyms only—no file paths, script flags, or implementation recipes.
-- **Load-bearing ADRs only**: Add an ADR only when a decision is hard to reverse, surprising without context, and resulted from a genuine trade-off. Keep ADRs concise (one paragraph plus optional Considered Options / Consequences).
-- **Runtime cleanliness**: Keep ADRs, audits, glossaries, and tests under `docs/` and `tests/`, never inside `skills/`.
+- **语言纯度**：全仓库说明文档、术语表、ADR 与 `AGENTS.md` 统一使用中文编写（仅保留必要的专业英文标识与代码名）。
+- **术语表纯度**：`GLOSSARY.md` 只定义领域概念与 `_避免用词_`，不包含具体文件路径、脚本参数或实现细则。
+- **克制编写 ADR**：仅当决策同时满足「修改成本高、缺乏上下文会令人困惑、经过真实方案权衡」三项时再记录 ADR；篇幅精炼，按需附备选方案与影响。
+- **运行时目录洁净**：术语表、ADR、历史审计与测试统一留在 `docs/` 与 `tests/`，`skills/` 下只保留 Agent 运行时必需资产。
 
-## 3. Scripts and Tooling (`skills/*/scripts/` and `tools/`)
+## 3. 脚本与工具（`skills/*/scripts/` 与 `tools/`）
 
-- **Fail-safe state restoration**: Any Unity script that mutates scene state, renderer visibility, BlendShape weights, or temporary clones for preview/auditing must restore original state inside `try/finally`.
-- **No silent local assumptions**: Public scripts and tools accept configurable CLI arguments or top-level parameter blocks rather than embedding personal machine paths or credentials.
-- **Deep modules over pass-through wrappers**: Prefer focused helpers with small, testable seams (e.g., `check_repo(repo_root)` in `tools/check_collection.py`) over scattered inline one-liners.
+- **状态必还原**：凡在预览或审计阶段临时修改场景对象、渲染器显隐、形态键权重或创建克隆体的 Unity 脚本，必须在 `try/finally` 中完整恢复原状并销毁临时对象。
+- **零本机路径硬编码**：公开脚本与工具通过 CLI 参数、环境变量或顶部参数区注入路径与凭证，不写死个人目录。
+- **深模块优先**：围绕清晰、可单测的小接口组织逻辑（如 `tools/check_collection.py` 的 `check_repo(repo_root)`），避免散落重复的透传包装。
