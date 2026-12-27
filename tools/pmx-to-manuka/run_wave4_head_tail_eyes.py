@@ -293,7 +293,8 @@ def main():
     lib.export_manuka_fbx(et_objs, manuka_arm, export_dir / "FT_W4_EarsTail.fbx")
 
     # Apply preview texture to Manuka body & face (using composited eye face if already generated!)
-    mn_b_png = Path(r"F:\VR\01_VRC模型资源\01_角色资源\Manuka\Fengtang_Custom\PNG\Manuka_body.png")
+    mn_png_env = __import__("os").environ.get("MANUKA_BODY_PNG", "")
+    mn_b_png = Path(mn_png_env) if mn_png_env else (work_dir / "textures_processed" / "Manuka_body.png")
     if mn_b_png.exists() and manuka_body.data.materials:
         mat_b = manuka_body.data.materials[0]
         if mat_b and mat_b.node_tree:

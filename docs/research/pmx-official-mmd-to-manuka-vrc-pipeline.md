@@ -2,7 +2,7 @@
 
 > **调研日期**：2026-12-25  
 > **目标对象**：《蓝色星原：旅谣》枫糖 MMD 模型（本地实测包 `蓝色星原：旅谣_枫糖_by_蓝色星原旅谣_5c066f04845e77540293b659bdb2fb3d.zip`）→ 目标素体 **Manuka（マヌカ `MANUKA_ver1.02`，[BOOTH 5058077](https://booth.pm/ja/items/5058077)）**  
-> **本地实测环境**：Windows 11 + Steam **Blender 5.3.1**（`D:\Programs\Steam\steamapps\common\Blender\blender.exe`, hash `6dba84d904e6`, built `2026-12-08`）+ `mcp-for-blender` + Python `3.14.7`（Pillow `13.0.0` / NumPy `2.5.4`）+ Unity MCP（`unityMCP`）  
+> **本地实测环境**：Windows 11 + Steam **Blender 5.3.1**（`<path_to_blender>/blender.exe`, hash `6dba84d904e6`, built `2026-12-08`）+ `mcp-for-blender` + Python `3.14.7`（Pillow `13.0.0` / NumPy `2.5.4`）+ Unity MCP（`unityMCP`）  
 > **一手证据基线**：全部资产数据均由 Python 直接解析 `枫糖.pmx`（PMX 2.0 二进制流，`RemainingBytes = 0`）与 `MANUKA.blend`（Blender 5.3.1 后台实测）及 2K 贴图逐像素统计所得；全部工具兼容结论均直接核验 GitHub API / `blender_manifest.toml` / Release Notes 与官方文档（核查基准日 `2026-12-25`）。
 
 ---
@@ -24,7 +24,7 @@
 
 ### 1.1 `枫糖.pmx` 元数据与内置版权声明
 
-直接从 `C:\Users\Stray\Downloads\蓝色星原：旅谣_枫糖_by_蓝色星原旅谣_5c066f04845e77540293b659bdb2fb3d.zip` 内 `枫糖/枫糖.pmx`（`3,707,427 bytes`）按 PMX 2.0 二进制规范完整解析（读至末尾 `RemainingBytes = 0`，零字节残留）：
+直接从本地压缩包 `<downloads>/蓝色星原：旅谣_枫糖_by_蓝色星原旅谣_5c066f04845e77540293b659bdb2fb3d.zip` 内 `枫糖/枫糖.pmx`（`3,707,427 bytes`）按 PMX 2.0 二进制规范完整解析（读至末尾 `RemainingBytes = 0`，零字节残留）：
 
 | 字段 | 一手二进制实测值 |
 |---|---|
@@ -92,7 +92,7 @@ PMX 因 UV 接缝会在同坐标处分裂顶点索引，因此统计中同时给
 
 ### 1.3 骨骼、姿态、尺度与物理结构实测（`枫糖.pmx` vs `MANUKA.blend`）
 
-在 Blender 5.3.1 后台实测 `F:\VR\01_VRC模型资源\01_角色资源\Manuka\Fengtang_Custom\base\MANUKA.blend`（共 22 个 Mesh、`117,236` 三角面、`5` 个材质、`239` 根骨骼，与 `Readme_JP.txt` 逐字一致），与 `枫糖.pmx` 做 1-to-1 数值对照：
+在 Blender 5.3.1 后台实测本地 `<manuka_base>/MANUKA.blend`（共 22 个 Mesh、`117,236` 三角面、`5` 个材质、`239` 根骨骼，与 `Readme_JP.txt` 逐字一致），与 `枫糖.pmx` 做 1-to-1 数值对照：
 
 | 对比维度 | 枫糖（`枫糖.pmx` 实测，1 MMD unit = 0.08m） | Manuka（`MANUKA.blend` 实测） | 比例 / 差值（对拟合的工程意义） |
 |---|---|---|---|
@@ -148,7 +148,7 @@ PMX 因 UV 接缝会在同坐标处分裂顶点索引，因此统计中同时给
 
 ### 1.5 Manuka 本体授权条款一手核查（`Readme_JP.txt`）
 
-直接读取本地 [`F:\VR\01_VRC模型资源\01_角色资源\Manuka\Fengtang_Custom\base\Readme_JP.txt`](file:///F:/VR/01_VRC模型资源/01_角色资源/Manuka/Fengtang_Custom/base/Readme_JP.txt)（共 128 行）：
+直接读取本地 Manuka 随包 `<manuka_base>/Readme_JP.txt`（共 128 行）：
 - **作者与规格**：`진권/ジンゴ`（STUDIO JINGO），Blender 2.83 制作，`△117,236`、5 材质、22 Mesh、406 表情形态键（含 49 个 MMD 兼容键）、35 素体键。
 - **胸围形态键硬规约（L38–L48 原文实证）**：Manuka 胸部增大采用两段叠加设计——先拉满 `Breast_big`，再叠加 **`Breast_big_PLUS (only used with Breast_big shape key)`**（我们在 `MANUKA.blend` 实测其真实 Key 名称含括号后缀！），不可单独使用 `Breast_big_PLUS`。
 - **授权框架（L67–L92）**：自 `2023-02-15` 起采用 **[VN3 License](https://www.vn3.org/)** 标准模板，并提供 4 份 Google Drive 条款全文链接（JP `1YI2J3eIl6HaaDhrw6MP5742rKh_L7e7j` / KO `1W8tL5Yywt1Xue2381wnbOUZEBl3QZR_R` / EN `1QxPH35idalnqYYCs9zS9DDuTvhNSfnOv` / ZH `1PtsUWs5DPczPGc23FU0HodeN9jXV3DS5`），**明确规定若日文版与韩文版有歧义，以韩文版优先**，且作者不对非原厂改造状态提供技术支持。
@@ -302,7 +302,7 @@ flowchart TD
 | 落地路径 | 具体实施方法 | 预计成品度 | 适用建议 |
 |---|---|---|---:|
 | **路径 A：BOOTH Manuka 适配衣装组合 + 贴图调色**（最快、零建模门槛） | 使用本仓库 `vrc-avatar-styling` 技能（VRCSeeker 视觉反搜 + BOOTH 真品核验），选购支持 Manuka 的正版心形抹胸、热裤、皮草围裙/毛领、振袖、狐耳狐尾，统一在 PSD/贴图层微调为白/天蓝/钴蓝/金黄配色 | **8.5–9.2/10**（神似且质感拉满） | **日常落地最省心首选** |
-| **路径 B：原创重建（本地多视角参考 + 素体锚定原创工作流）** | 在本地 Blender/MMD 中打开 `枫糖.pmx` 渲染多视角参考图以看清 3D 结构比例（消除纯 2D 原画的背面/厚度幻觉），**随后在空白 Manuka 工程中用 Manuka 素体锚定新建原创拓扑、原创 UV 与原创手绘/程序化贴图**，并用 **`Robust Weight Transfer v1.2.0`**（纯 C++ 兼容 5.3.1）+ `lilToon Fur` 升级蒙皮与毛球质感 | **8.5–9.0/10**（MCP 搭白模 + 15–30 min 人工精修） | 适合对特定款式（如无肩带心形抹胸）找不到理想 BOOTH 现成件时，**作为 [前序调研](file:///f:/Workspace/Release/Skills/VRChat/docs/research/blender-mcp-vrc-garment-modeling.md) 路线 C 的升级版** |
+| **路径 B：原创重建（本地多视角参考 + 素体锚定原创工作流）** | 在本地 Blender/MMD 中打开 `枫糖.pmx` 渲染多视角参考图以看清 3D 结构比例（消除纯 2D 原画的背面/厚度幻觉），**随后在空白 Manuka 工程中用 Manuka 素体锚定新建原创拓扑、原创 UV 与原创手绘/程序化贴图**，并用 **`Robust Weight Transfer v1.2.0`**（纯 C++ 兼容 5.3.1）+ `lilToon Fur` 升级蒙皮与毛球质感 | **8.5–9.0/10**（MCP 搭白模 + 15–30 min 人工精修） | 适合对特定款式（如无肩带心形抹胸）找不到理想 BOOTH 现成件时，**作为 [前序调研](blender-mcp-vrc-garment-modeling.md) 路线 C 的升级版** |
 | **路径 C：MMD / Blender 视频创作专用（发挥本调研贴图解码红利）** | **直接应用本次调研的 Python 法线 Z 重构 + ILM 拆通道 + SDF 阴影转换**，在 Blender 5.3.1 中用 `mmd_tools v4.5.14` 跑出影视级二次元 NPR 渲染 | **9.5–10/10**（视频成片） | 专为动画/舞蹈视频二创服务 |
 
 ---
@@ -310,9 +310,9 @@ flowchart TD
 ## 参考文献与一手来源索引
 
 1. **本地二进制与工程实测**：
-   - `C:\Users\Stray\Downloads\蓝色星原：旅谣_枫糖_by_蓝色星原旅谣_5c066f04845e77540293b659bdb2fb3d.zip`（`枫糖/枫糖.pmx` 及 `extra/*`、`textures/*`、`spa/*`）
-   - [`MANUKA.blend`](file:///F:/VR/01_VRC模型资源/01_角色资源/Manuka/Fengtang_Custom/base/MANUKA.blend) 与 [`Readme_JP.txt`](file:///F:/VR/01_VRC模型资源/01_角色资源/Manuka/Fengtang_Custom/base/Readme_JP.txt)（BOOTH [5058077](https://booth.pm/ja/items/5058077)）
-   - 前序调研报告：[`blender-mcp-vrc-garment-modeling.md`](file:///f:/Workspace/Release/Skills/VRChat/docs/research/blender-mcp-vrc-garment-modeling.md)
+   - `<downloads>/蓝色星原：旅谣_枫糖_by_蓝色星原旅谣_5c066f04845e77540293b659bdb2fb3d.zip`（`枫糖/枫糖.pmx` 及 `extra/*`、`textures/*`、`spa/*`）
+   - 本地正版 `MANUKA.blend` 与 `Readme_JP.txt`（BOOTH [5058077](https://booth.pm/ja/items/5058077)）
+   - 前序调研报告：[`blender-mcp-vrc-garment-modeling.md`](blender-mcp-vrc-garment-modeling.md)
 2. **Blender 5.3.1 生态一手仓库**：
    - `MMD-Blender/blender_mmd_tools`（`v4.5.14`, `main`）：https://github.com/MMD-Blender/blender_mmd_tools （`mmd_tools/blender_manifest.toml`）
    - `SentFromSpaceVR/robust-weight-transfer`（`v1.2.0` 纯 C++ 兼容 Blender 5.3.1）：https://github.com/SentFromSpaceVR/robust-weight-transfer/releases/tag/v1.2.0

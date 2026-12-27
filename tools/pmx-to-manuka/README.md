@@ -29,7 +29,7 @@ python tools/pmx-to-manuka/composite_manuka_eyes.py `
   --out "<work_dir>/textures_processed/textures/Manuka_face_fengtang.png"
 
 # 3. 依次在 Steam Blender 5.3.1 后台跑通 Waves 1-4
-$blender = "D:\Programs\Steam\steamapps\common\Blender\blender.exe"
+$blender = "<path_to_blender>/blender.exe"
 foreach ($script in @("run_wave1_bra.py","run_wave2_lower.py","run_wave3_arms_legs.py","run_wave4_head_tail_eyes.py")) {
   & $blender --background "<path>/MANUKA.blend" --python "tools/pmx-to-manuka/$script" -- `
     --pmx "<path>/枫糖.pmx" --work-dir "<work_dir>"
