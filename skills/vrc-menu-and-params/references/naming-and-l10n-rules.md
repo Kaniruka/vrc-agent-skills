@@ -95,7 +95,9 @@ ti.textureCompression = UnityEditor.TextureImporterCompression.CompressedHQ;
 
 | 插件 | 编译期行为与约束 | 正向处理方式 |
 | :--- | :--- | :--- |
-| **`Light Limit Changer`** | 顶层名硬编码为 `Light Limit Changer`，内部自带中文；`lilToon → VRC 光源体积` 下 2 个边缘光滑条编译期无图标 | 保持原结构不外包空子菜单（免多一层点击），`NO_ICON` 视为预期 |
+| **`Light Limit Changer`** | 编译期复用已有 `MA MenuInstaller` 但直接调用 `AddComponent<ModularAvatarMenuItem>()`；顶层名硬编码为 `Light Limit Changer`，内部自带中文；`lilToon → VRC 光源体积` 下 2 个边缘光滑条编译期无图标 | 切勿预先给其挂载 `MA MenuItem`，保持原结构不外包空子菜单（免多一层点击），`NO_ICON` 视为预期 |
+| **`KawaiiPosing / PosingSystem`** | 内部自带 `ジェスチャー無効` 的 `MA MenuInstallTarget` 联动逻辑 | 保留内部子结构不动，仅给顶层 `MA MenuItem` 设中文 `label` 并引用其 `MA MenuInstaller` |
+| **第三方嵌套外挂子菜单** | 外挂功能通过 `installTargetMenu` 挂载到某插件内层子菜单 `.asset` 上 | 仅需改顶层入口名或图标时，只 `CopyAsset` 最外层包装 `.asset`，保持其 `controls[0].subMenu` 指向原内层子菜单资产，使外挂子项自动保持挂接且原文件零改动 |
 | **`NadeSystem`** | `nade1`~`nade4` 在 NDMF 构建期按音频动态生成，无场景节点 | 保留根物体与内部树原英文名，汉化已有节点 `label` 并补齐缺失图标 |
 | **`FermataFT`** | `FacialTracking` 用 `MenuSource = 0` 引用包内 `Menu_FT.asset` | 原插件树不动，复制 `Menu_FT.asset` 至 `Sub Menu/FermataFT_Menu.asset` 汉化并重绑，外层 `InstallTarget` 改英文名 `FermataFT` |
 | **`Ochibichans`** | 根物体与 `CanBadge Base` 带组件与网格 | 冻结节点只改 `label`，其下纯菜单目录改规范英文名与中文 `label` |

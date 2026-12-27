@@ -7,7 +7,7 @@
 ## 六步标准拆件与打包流程
 
 ### 第 1 步：实测审计部件（骨骼、物理、三角形内精确像素）
-运行 [`../scripts/audit_part_vram_uv.cs`](../scripts/audit_part_vram_uv.cs)，逐项核查：
+运行 [`../scripts/audit_part_vram_uv.cs`](../scripts/audit_part_vram_uv.cs)（未激活源角色直接按磁盘 Prefab/FBX 资产路径以 `AssetDatabase.LoadAssetAtPath` / `LoadAllAssetsAtPath` 加载，不依赖 `GameObject.Find`），逐项核查：
 1. **有效骨骼**：统计权重大于 `0.0001` 的骨骼索引，识别接口处混入躯干（`Hips`/`Spine`/`Head`）的锚点顶点。
 2. **关联物理与动画**：盘点需保留的 `VRCPhysBone` 参数、需清空的跨躯干碰撞体引用，以及仅服务原角色的反向碰撞体。
 3. **三角形内精确像素审计**：在磁盘原 PNG 上按网格三角形重心坐标光栅化精确覆盖遮罩（避免矩形框被邻近衣服 UV 污染），据此决策贴图去留：

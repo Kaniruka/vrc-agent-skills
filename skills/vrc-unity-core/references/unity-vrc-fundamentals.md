@@ -55,8 +55,13 @@
 | 命名空间混淆：`AnimatorController` / `SerializedPropertyType` / `EditorSceneManager` | `UnityEditor.Animations.AnimatorController`、`UnityEditor.SerializedPropertyType`、`UnityEditor.SceneManagement.EditorSceneManager`；但 `AnimationClip` 与 `AnimatorControllerParameterType` 在 `UnityEngine` |
 | `UnityEngine.Object` 冲突 / `AssetDatabase.CreateFolder` 返回值 | 显式限定 `UnityEngine.Object.Instantiate` / `DestroyImmediate`；`CreateFolder` 返回 GUID 字符串，用 `string.IsNullOrEmpty` 判定 |
 | `go.GetComponents("Name")` / `mesh.triangleCount` / 受保护程序集 | 用 `GetComponents(typeof(...))`、`mesh.triangles.Length / 3`；`LEMONERU`、`NDMFPreview`、`ErrorReport` 等走反射（`BindingFlags` 包含继承成员，慎用 `DeclaredOnly`） |
+| 访问 `SkeletonBone.parentName` | `internal` 属性不可访问，从 FBX `Transform.parent` 读取层级 |
 | `AssetDatabase.DeleteAsset` / `File.Delete` 被安全策略拦截 | 改用 MCP 原生 `manage_asset(action="delete")` |
 | `refresh_unity` 传未定义参数如 `force_refresh` | 仅使用标准 schema 参数（`refresh_unity(compile="request")` 等） |
+| `while (true)` 触发 `Blocked pattern detected` 安全拦截 | 改用有界 `for (int i = 0; i < N; i++)` 循环 |
+| `FindAssets("")` 逐个读全工程文本或返回体过大导致超时/静默失败 | 用 `AssetDatabase.GetDependencies(path, true)` 定点查依赖（覆盖 UPM 包），只返回精简摘要 |
+| 修改 `.cs` 后在同一段 `execute_code` 中调 `AssetDatabase.Refresh()` 再续跑逻辑 | C# 域重载会中断本次 MCP 返回；先单独刷新并等待编译重连，再执行后续代码 |
+| `Type.GetType("nadena.dev.modular_avatar.core.ModularAvatarParameters, nadena.dev.modular-avatar")` 返回 `null` | 真实程序集名含 `.core`（`nadena.dev.modular-avatar.core`），优先用 `go.GetComponent("全限定名")` 或遍历 `AppDomain` 程序集 |
 | CodeDom 运行时异常无行号 | 长脚本打印 `stage=` 进度日志并在访问 `SerializedObject` / 反射字段前显式判空 |
 
 ---

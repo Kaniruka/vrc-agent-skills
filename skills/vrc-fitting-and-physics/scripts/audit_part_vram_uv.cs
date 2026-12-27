@@ -4,8 +4,8 @@
 //          material texture VRAM footprint, and exact INSIDE-TRIANGLE pixel stats per texture slot.
 
 // === CONFIGURE THESE TWO LINES ===
-string sourcePrefabPath = "Assets/Kaerimichi/Wendy/Prefab/Wendy.prefab"; // Prefab asset path (works even if inactive in scene)
-string rendererRelPath  = "Body_Tail";                                   // Relative path to target SkinnedMeshRenderer
+string sourcePrefabPath = "Assets/Path/To/SourceAvatar.prefab"; // Prefab asset path (works even if inactive in scene)
+string rendererRelPath  = "Part_MeshName";                      // Relative path to target SkinnedMeshRenderer
 
 var sb = new System.Text.StringBuilder();
 var rootPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(sourcePrefabPath);
@@ -126,7 +126,7 @@ if (mat != null)
     var so = new UnityEditor.SerializedObject(mat);
     var texEnvs = so.FindProperty("m_SavedProperties.m_TexEnvs");
     var uniqueTex = new System.Collections.Generic.Dictionary<string, string>();
-    long totalMem = 0;
+    double totalMB = 0.0;
     for (int i = 0; i < texEnvs.arraySize; i++)
     {
         var el = texEnvs.GetArrayElementAtIndex(i);
@@ -134,11 +134,26 @@ if (mat != null)
         var tex = el.FindPropertyRelative("second.m_Texture").objectReferenceValue as UnityEngine.Texture;
         if (tex == null) continue;
         string path = UnityEditor.AssetDatabase.GetAssetPath(tex);
-        long mem = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(tex);
-        sb.AppendLine("  Slot " + key + " -> " + path + " (" + tex.width + "x" + tex.height + ", " + (mem / 1024f / 1024f).ToString("F2") + " MB)");
-        if (!uniqueTex.ContainsKey(path)) { uniqueTex[path] = key; totalMem += mem; }
+        var t2d = tex as UnityEngine.Texture2D;
+        double bpp = 8.0;
+        bool hasMip = true;
+        int faces = (tex is UnityEngine.Cubemap) ? 6 : 1;
+        string fmt = t2d != null ? t2d.format.ToString() : tex.GetType().Name;
+        if (t2d != null)
+        {
+            hasMip = t2d.mipmapCount > 1;
+            if (fmt.Contains("DXT1") || fmt.Contains("BC4")) bpp = 4.0;
+            else if (fmt.Contains("DXT5") || fmt.Contains("BC5") || fmt.Contains("BC7")) bpp = 8.0;
+            else if (fmt.Contains("RGBAHalf")) bpp = 64.0;
+            else if (fmt.Contains("RGBA32") || fmt.Contains("ARGB32") || fmt.Contains("BGRA32")) bpp = 32.0;
+            else if (fmt.Contains("RGB24")) bpp = 24.0;
+            else if (fmt.Contains("R8") || fmt.Contains("Alpha8")) bpp = 8.0;
+        }
+        double mb = (double)tex.width * tex.height * (bpp / 8.0) * (hasMip ? (4.0 / 3.0) : 1.0) * faces / (1024.0 * 1024.0);
+        sb.AppendLine("  Slot " + key + " -> " + path + " (" + tex.width + "x" + tex.height + " " + fmt + ", " + mb.ToString("F2") + " MB)");
+        if (!uniqueTex.ContainsKey(path)) { uniqueTex[path] = key; totalMB += mb; }
     }
-    sb.AppendLine("Total Unique Texture VRAM: " + (totalMem / 1024f / 1024f).ToString("F2") + " MB (" + uniqueTex.Count + " textures)");
+    sb.AppendLine("Total Unique Texture VRAM (Analytic): " + totalMB.ToString("F2") + " MB (" + uniqueTex.Count + " textures)");
 
     // Rasterize triangle masks once at 1024x1024 for fast inside-triangle sampling of each disk PNG
     const int MW = 1024, MH = 1024;

@@ -22,15 +22,27 @@ RETIRED_SKILL_NAMES = (
     "vrc-color-matching",
     "vrc-face-sculpting",
     "vrc-menu-localization",
+    "ai-image-generation",
 )
 STALE_PREFIX_RE = re.compile(r"\bvrchat-[a-z0-9-]+\b")
 RETIRED_SKILL_RE = re.compile(
-    r"\b(?:" + "|".join(re.escape(n) for n in RETIRED_SKILL_NAMES) + r")\b"
+    r"(?<![A-Za-z0-9_-])(?:" + "|".join(re.escape(n) for n in RETIRED_SKILL_NAMES) + r")(?![A-Za-z0-9_-])"
 )
 LIVE_SECRET_RE = re.compile(r"\bbl_live_[A-Za-z0-9_-]{10,}\b")
 HARDCODED_PATH_RE = re.compile(
-    r"(?i)(?:[A-Z]:\\|/mnt/[a-z]/)(?:Users\\Stray|VR\\|Workspace\\|Program Data\\Unity|Programs\\Steam)"
-    r"|file:///[A-Za-z]:/(?:Users/Stray|VR/|Workspace/|Program%20Data/Unity|Programs/Steam)"
+    r"(?:[A-Z]:[\\/]|/mnt/[a-z]/)(?:"
+    r"Users[\\/][^\\/\s\"'`<>]+"
+    r"|VR[\\/]|Workspace[\\/]|Program Data[\\/]Unity|Programs[\\/]Steam"
+    r"|(?:[^\\/\s\"'`<>]+[\\/])*steamapps[\\/]common[\\/]Blender"
+    r"|(?:[^\\/\s\"'`<>]+[\\/])*_预览输出"
+    r")"
+    r"|file:///[A-Za-z]:/(?:"
+    r"Users/[^/\s\"'`<>]+"
+    r"|VR/|Workspace/|Program%20Data/Unity|Programs/Steam"
+    r"|(?:[^/\s\"'`<>]+/)*steamapps/common/Blender"
+    r"|(?:[^/\s\"'`<>]+/)*_预览输出"
+    r")",
+    re.IGNORECASE,
 )
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
 SKIP_DIRS = {".git", ".agents", ".cache", "__pycache__", ".pytest_cache", "node_modules"}

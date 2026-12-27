@@ -8,10 +8,11 @@
 
 | 级别 | 手段 | 是否改网格 UV | 适用场景 | 风险与验收要求 |
 | :--- | :--- | :---: | :--- | :--- |
-| **安全级 S1** | **ST 局部条带裁剪** | 否（100% 保护 BlendShape） | 脸部星星眼、眼部 MatCap/自发光遮罩等仅占 `V` 或 `U` 窄条带的贴图 | **零网格风险**；裁剪前必查 §2 lilToon `_ST` 支持表，设 `wrapMode = Clamp` 且上下留 ≥2 px 纯黑/全透明护边 |
+| **安全级 S1** | **受控 ST 裁剪 / 半画幅叠层** | 否（100% 保护 BlendShape） | 眼色变体半画幅叠层（`_Main2ndTex` + ≥4 px 透明护边）、无 Mipmap 叠加层，或经 `uvBbox <= 100%` + `MainTex Clamp` + 远/近/斜角/口腔全视角验证的局部条带 | **零网格风险**；裁剪前必查 §2 lilToon `_ST` 与采样器共享规则，上下留 ≥4 px 纯黑/全透明护边；**禁止套用于开启 Mipmap 的全脸窄条带 MatCap/自发光遮罩（见 H0）** |
 | **安全级 S2** | **纯轴向半画幅裁剪** | 线性缩放（不拆岛） | 仅用上半张或左半张的独立衣物（如打底裤 `V ∈ [0.49, 1.0]`） | **近零风险**；独立克隆网格后线性重映射至 `1024×512` 等 2 的幂次非方图，1:1 原密度显存直接砍半 |
 | **安全级 S3** | **整图象限合并材质球** | 整体缩放入象限（不拆岛） | 同单品内多套小金属/配饰材质（如怀表 + 放大镜 + 纽扣 + 领尖 + 纯金 5 合 1） | **低风险高收益**；各材质原 `[0..1]` 完整缩入 `1024×1024` 四象限（1:1 保留 512/256 原清），砍材质槽位立竿见影 |
 | **安全级 S4** | **主体 UV 不动 + 空白缝隙塞入合图** | 仅重排小配件，主体零改动 | 同一单品内「1 个大主件（如鞋袜 2K，空白占 35%+）+ 若干低填充小件（颈圈 14%、腿环 6%、金属扣）」 | **低风险**；光栅化主件占据网格并膨胀 ≥16 px 安全边，在空闲矩形自动塞入小件，**1 个材质球统管全单品** |
+| **高危级 H0（慎用）** | **开 Mipmap 的全脸窄条带 ST+Clamp 遮罩裁剪** | 否（不动网格） | 开启 Mipmap 的全脸眼部 MatCap / 自发光窄条带遮罩（`_MatCapBlendMask`、`_MatCap2ndBlendMask`、`_Emission2ndMap`） | **Mipmap + Clamp 渗漏陷阱**：拉远或斜角降到 Mip 3–6 时，白色眼罩会穿透护边混成非零灰，经 `Clamp` 无限拉伸铺满眼眶、脸颊与舌头！此类全脸稀疏遮罩优先保留全 `[0..1]` 降尺至 `1024/512` `Default + DXT1`；确需尝试须单列确认并补验远距/斜角/张口视角 |
 | **高危级 H1** | **复杂多 Mesh 拆岛紧凑重排** | 全量按岛重排 | 头发多发束（100+ 独立小岛）或废弃大半画布的大服装 | **高风险**；高频针织毛衣/含凹形大岛服装慎用，必须获用户单列确认，严格按 §3 执行且改完即单点拍图验收 |
 
 ---
@@ -22,11 +23,11 @@
 
 | lilToon 属性槽 | 是否支持独立 `_ST` | 采样通道 | 安全优化写法 |
 | :--- | :---: | :---: | :--- |
-| `_Main3rdTex`（如星星眼） | **支持** (`LIL_GET_SUBTEX`) | RGBA | 窄条带 ST 裁剪 + `Clamp` + `BC7`，不动面部网格 |
+| `_Main3rdTex`（如星星眼） | **支持** (`LIL_GET_SUBTEX`) | RGBA | 符合 S1 门禁时可窄条带 ST 裁剪（`Clamp` + ≥4 px 透明护边 + `BC7`；若开启 Mipmap 须补验远距/斜角无边缘渗漏），不动面部网格 |
 | `_Main3rdBlendMask` | **不支持**（直接采 `fd.uvMain`） | `.r` | **不可做 ST 裁剪**；保留全 `[0..1]` 降尺至 `1024`/`512` DXT1 |
-| `_MatCapBlendMask` | **支持** (`LIL_SAMPLE_2D_ST`，注：`lts.shader` 标 `[NoScaleOffset]` 故 Inspector 不显 ST 框) | **`.rgb`** | 可 ST 裁剪；必须用 `Default + DXT1`（**禁 `SingleChannel BC4`**，否则丢 G/B 变纯红） |
-| `_MatCap2ndBlendMask` | **支持** (`LIL_SAMPLE_2D_ST`，同上 `[NoScaleOffset]`) | **`.rgb`** | 同上，必须 `Default + DXT1` |
-| `_Emission2ndMap` | **支持** (`LIL_SAMPLE_2D_ST`) | RGB | 可 ST 裁剪 + `Clamp` + `DXT1` |
+| `_MatCapBlendMask` | **支持** (`LIL_SAMPLE_2D_ST`，注：`lts.shader` 标 `[NoScaleOffset]` 故 Inspector 不显 ST 框) | **`.rgb`** | **优先保留全 `[0..1]` 降尺至 `1024/512` `Default + DXT1`**（**禁 `SingleChannel BC4`** 否则丢 G/B 变纯红；开 Mipmap 时做窄条带 ST+Clamp 属 **H0 高危**，易在远距/斜角 Mip 3–6 渗漏铺满全脸与口腔） |
+| `_MatCap2ndBlendMask` | **支持** (`LIL_SAMPLE_2D_ST`，同上 `[NoScaleOffset]`) | **`.rgb`** | 同上：优先保留全 `[0..1]` 降尺 `Default + DXT1`（开 Mipmap 窄条带 ST+Clamp 属 **H0 高危**，且共用 `sampler_MainTex` 需兼顾下文 `uvBbox` 门禁） |
+| `_Emission2ndMap` | **支持** (`LIL_SAMPLE_2D_ST`) | RGB | 优先保留全 `[0..1]` 降尺 `DXT1`；开 Mipmap 做窄条带 ST+Clamp 属 **H0 高危**（易在远距/斜角渗出全脸泛光），须经远距/斜角/口腔实拍确认 |
 | `_RimColorTex` / `_ReflectionColorTex` | — | **RGBA** | 先查原 PNG 是否有 `Alpha < 255`（如脖颈淡出）；有 Alpha 留 `BC7` |
 
 **ST 变换公式（仅裁 V 轴区间 `[vMin, vMax]` 为例）**：

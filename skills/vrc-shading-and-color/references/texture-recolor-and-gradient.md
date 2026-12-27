@@ -1,11 +1,42 @@
-# 贴图级换色：多网格 UV 遮罩、发尾渐变挑染与 MatCap 生成
+# 贴图级换色：UV 坐标反推定位、多网格遮罩、单调渐变与 MatCap 生成
 
-本页覆盖 Tier 3 贴图级改造：当需要①**多网格共用同一张贴图精准换色不串邻件**、②**发尾渐变/挑染/四阶冷调色带重映射**、③**纯黑底丝绸金属 MatCap 与稀疏 `eye_mask` 瞳孔层**时阅读。
+本页覆盖 Tier 3 贴图级改造：当需要①**先核查源图真分辨率并用骨骼坐标反推 UV/连通域分离目标元素**、②**多网格共用同一张贴图精准换色不串邻件**、③**沿物理单调轴做渐变、发尾挑染与四阶冷调重映射**、④**纯黑底丝绸金属 MatCap 与稀疏 `eye_mask` 瞳孔层**时阅读。
 ST 裁剪变换公式、BC7/DXT1/BC5 格式与 `streamingMipmaps` 铁律见 [`../../vrc-texture-opt/references/uv-repack-and-merge.md`](../../vrc-texture-opt/references/uv-repack-and-merge.md)。
 
 ---
 
-## 1. 多网格共用贴图的 UV 遮罩精准换色（零串色）
+## 1. 动算法前的源图体检、SMR 坐标反推定位与连通域分离
+
+### 1.1 先查 `maxTextureSize` 与磁盘真图，再动算法
+- 遇到“贴图发糊/有色带”先对照 `TextureImporter.maxTextureSize` 与磁盘原始 PNG 真实尺寸（用 `System.IO.File.ReadAllBytes` + `UnityEngine.ImageConversion.LoadImage` 直读原图，避免透过 Unity `Graphics.Blit`/`ReadPixels` 读到已被压缩劣化的数据）——很多 4K 原图仅被 `maxTextureSize = 2048` 砍半，或被 `DXT5`（5:6:5）压出渐变色带，直接恢复尺寸并切换 `CompressedHQ (BC7)` 即可无损恢复清晰度。
+- 写盘新贴图后立刻同步配置 `TextureImporter`（`sRGBTexture`、`mipmapEnabled`、`streamingMipmaps`、`maxTextureSize`、`CompressedHQ`/`DXT1`）并 `SaveAndReimport()`，防止新文件落回默认 `2048 DXT5`。
+
+### 1.2 SMR 骨骼权重反推顶点世界坐标定位 UV（勿肉眼盲猜）
+在拥挤的脸部或配件图集上找眉毛、耳根接缝或小饰品时，遍历目标 `SkinnedMeshRenderer` 网格顶点，按骨骼权重还原世界坐标并按目标空间区间筛选，直接输出该区间的 UV 包围盒并换算为像素坐标（`x = u * W`，`y = (1 - v) * H`）：
+
+```csharp
+UnityEngine.Vector3 acc = UnityEngine.Vector3.zero;
+var b = bw[i];
+UnityEngine.Vector3 vp = verts[i];
+float[] ww = { b.weight0, b.weight1, b.weight2, b.weight3 };
+int[] bi = { b.boneIndex0, b.boneIndex1, b.boneIndex2, b.boneIndex3 };
+for (int k = 0; k < 4; k++)
+{
+    if (ww[k] <= 0f) continue;
+    UnityEngine.Matrix4x4 mm = bt[bi[k]].localToWorldMatrix * bp[bi[k]];
+    acc += mm.MultiplyPoint3x4(vp) * ww[k];
+}
+```
+
+### 1.3 8 邻域连通域排除最大块分离脸部元素
+同一图集上皮肤与眉眼、腮红、小饰品紧邻时，单纯颜色阈值易误伤皮肤或漏掉浅粉/淡色元素。改用连通域分离：
+1. 用宽松前景条件建遮罩（如 `sat > 0.055 || L < 0.30`，避免设过严亮度上限如 `L < 0.75` 漏掉浅色条带）。
+2. 在原始分辨率上用手工栈（`int[] lab` + `int[] stack`）跑 8 邻域洪水填充标记连通块。
+3. **排除像素面积最大的连通域（即主皮肤区域）**，剩余小块即为待编辑目标元素；若邻近存在需保留的同色小件，额外加像素包围盒保护。
+
+---
+
+## 2. 多网格共用贴图的 UV 遮罩精准换色（零串色）
 
 适用典型场景：**多个物体共用一张大贴图与材质球**（例如 `Shoes` 与 `Leg_Warmer` 白堆堆袜共用 `Shoes.png`），只改其中一件颜色绝不污染邻件。
 
@@ -42,7 +73,15 @@ ST 裁剪变换公式、BC7/DXT1/BC5 格式与 `streamingMipmaps` 铁律见 [`..
 
 ---
 
-## 2. 发尾渐变、挑染、四阶色带与耳尾处理（Python PIL/NumPy 实坑）
+## 3. 物理单调渐变轴、发尾挑染、四阶色带与 MatCap 生成
+
+### 3.1 物理单调渐变轴与防噪点/防折痕调色规范
+1. **渐变轴必须物理单调**：对斜向生长或弯曲的部件（如倾斜兽耳、弯角、飘带），切勿直接用世界 `Y` 轴做渐变——部件倾斜处 `Y` 会折返导致亮度反弹折痕。改用沿部件严格单调的物理标量（如顶点到头部中轴的**水平径向距离**或骨链归一化进度），按三角形重心坐标光栅化到 UV 空间标量图（如 `512×512`）复用。
+2. **分位数归一化与暗底反相**：按 `p02/p98` 分位数归一化替代 `min/max` 避免极值压扁曲线；若暗底源图需重映射为浅色主调，对归一化参数取反 `t' = 1 - t`。
+3. **暗部地板保护防噪点**：禁用朴素亮度比值 `k = targetL / L`（暗部 `L ≈ 0.02` 会被放大数十倍产生噪点与黑块）；改为带地板与软化的缩放：`k = clamp(targetL / max(L, 0.18), 0.55, 1.75)`，再以 `lerp(1, k, 0.8)` 平滑应用。
+4. **接缝局部缓动优先于全局改图**：仅需微调接缝明暗过渡时，只在 `t < threshold` 区间施加二次缓动权重 `w = (1 - t / threshold)^2`，保持主体区域像素不变。
+
+### 3.2 发尾渐变、挑染、四阶色带与耳尾处理（Python PIL/NumPy 实坑）
 
 批量出 4–6 款发色变体贴图时，复杂多行 Python 逻辑落盘为 `.py` 脚本执行（避开 PowerShell 内联引号转义）：
 
@@ -58,7 +97,9 @@ ST 裁剪变换公式、BC7/DXT1/BC5 格式与 `streamingMipmaps` 铁律见 [`..
 
 ---
 
-## 3. 显存与格式收尾要点
+## 4. 色彩空间比值陷阱、共享光照排查与显存收尾要点
 
+- **Linear 空间 `_Color` 校准用 sRGB 比值**：Unity Linear 工程中，lilToon 的 `_Color` 在 Inspector 中按 gamma/sRGB 输入、着色器内部再转线性乘主贴图；反推乘色系数时应使用 **sRGB 比值**而非线性比值（实测线性比值会导致成色整体偏亮 7–9 阶）。
+- **色差先查材质层再动贴图**：`Hidden/lilToon*` 变体共享同一套属性集，换变体时属性可直接保留；排查跨件色差依次核对 `_TransparentMode`/混合模式 → `_UseShadow`/`_ShadowColor` → 跨材质共享光照参数（`_RimColor`、`_RimShadeColor`、`_ReflectionColor`、`_BacklightColor`）→ `_Smoothness`/`_MatCapColor`，最后才改贴图。修改共享光照参数一次只动一项（多参数连动易破坏接缝），优先以贴图调整保接缝稳定。
 - **0% Alpha 的 2K 新发色/耳尾贴图**：落盘前磁盘实测若全图 `Alpha == 255`，设 `alphaSource = None`、`DXT1`（关 Crunch）而非 `BC7`——实测 6 张 S3/SV5 贴图直省 **16 MB** 且肉眼零退化（`pct>8 ≤ 0.14%`）。
 - **发色预览阶段与落盘阶段分开**：候选阶段全部 PNG 写入 `<Project>\_预览输出\<任务>\textures\`，拍板后再拷入正式目录并统一配置 `TextureImporter`。
