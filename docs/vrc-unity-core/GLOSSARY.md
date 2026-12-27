@@ -17,7 +17,7 @@ The actual avatar hierarchy, meshes, menus, parameters, and shaders produced aft
 _Avoid_: 运行效果, 最终场景
 
 **Single Backup**:
-The lone byte-level pre-edit snapshot stored outside `Assets/` under the project's `_存档/` folder for rollback without triggering Unity re-imports.
+The lone byte-level pre-edit snapshot stored outside Unity's asset folder for clean rollback without triggering asset re-imports.
 _Avoid_: 多重备份, `.ops` 备份
 
 **Cold-Start Play Mode**:

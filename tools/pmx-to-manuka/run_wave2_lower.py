@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -435,7 +436,7 @@ def main():
     lib.export_manuka_fbx(wave2_objs, manuka_arm, export_dir / "FT_W2_LowerBody.fbx")
 
     # 8. Render Rest-Pose AND Sit-Pose (UpperLeg_L/R raised 75 deg) previews!
-    mn_png_env = __import__("os").environ.get("MANUKA_BODY_PNG", "")
+    mn_png_env = os.environ.get("MANUKA_BODY_PNG", "")
     mn_png = Path(mn_png_env) if mn_png_env else (work_dir / "textures_processed" / "Manuka_body.png")
     if mn_png.exists() and manuka_body.data.materials:
         mat_b = manuka_body.data.materials[0]

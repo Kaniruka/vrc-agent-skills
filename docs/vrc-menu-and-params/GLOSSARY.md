@@ -9,11 +9,11 @@ A Hierarchy menu GameObject carrying functional components, descendant renderers
 _Avoid_: 不能改名的物体, 受保护节点
 
 **External Menu Isolation**:
-Copying a referenced `VRCExpressionsMenu` `.asset` (and its nested submenu chain) into the avatar's `Global/ExMenu/Sub Menu/` directory before editing so shared originals remain untouched.
+Copying a referenced external menu asset and its nested submenu chain into an avatar-owned submenu directory before editing so shared originals remain untouched.
 _Avoid_: 子菜单备份, 独立菜单
 
 **Master Layout Controller**:
-A non-destructive root menu organizer (`_菜单排布`) using `ModularAvatarMenuInstallTarget` placeholders to sort and group plugin menus into ≤ 8 items per page without moving original plugin GameObjects.
+A non-destructive root menu organizer using install-target placeholders to sort and group plugin menus into at most 8 items per page without moving original plugin objects.
 _Avoid_: 菜单整理文件夹, 根菜单重排
 
 **Safe Parameter Neutralization**:

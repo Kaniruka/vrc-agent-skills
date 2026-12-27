@@ -220,6 +220,27 @@ class TestCollectionLinter(unittest.TestCase):
             self.assertIn("MISSING_GLOSSARY", codes)
             self.assertIn("README_MISSING_SKILL", codes)
 
+    def test_install_script_allows_legacy_names_but_still_blocks_local_paths(self) -> None:
+        import check_collection
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_minimal_valid_repo(root)
+            (root / "tools").mkdir(exist_ok=True)
+            (root / "tools" / "install-skills.ps1").write_text(
+                "$Legacy = @('vrchat-avatar-editing', 'vrc-avatar-editing')\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_collection.check_repo(root), [])
+
+            (root / "tools" / "install-skills.ps1").write_text(
+                "$Legacy = @('vrchat-avatar-editing')\n$Bad = 'C:\\Users\\Stray\\secret'\n",
+                encoding="utf-8",
+            )
+            codes = {f.code for f in check_collection.check_repo(root)}
+            self.assertIn("HARDCODED_LOCAL_PATH", codes)
+            self.assertNotIn("STALE_PREFIX_NAME", codes)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,7 +13,7 @@ A spherical reflection texture whose background is strictly `#000000` so `Screen
 _Avoid_: 金属高光图, 丝绸贴图
 
 **Render Queue Lock**:
-Verifying the persisted `m_CustomRenderQueue` field in disk `.mat` YAML after saving so transparent face or eye materials stay ordered cleanly relative to semi-transparent bangs.
+Verifying the persisted custom render queue value on disk after saving a material so transparent face or eye surfaces stay cleanly ordered relative to semi-transparent bangs.
 _Avoid_: 渲染层级, 透明穿透修复
 
 ## Color Harmony

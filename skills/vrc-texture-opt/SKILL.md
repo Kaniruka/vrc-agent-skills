@@ -20,7 +20,7 @@ description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降�
 1. **真账以 NDMF+AAO 编译态为准**：原始场景扫描常含被 AAO 自动剥离的僵尸大贴图，也会漏掉 Light Limit Changer 生成副本；前后显存均以纯内存 `AvatarProcessor.ProcessAvatar` + `AvatarPerformance.CalculatePerformanceStats` 及实测格式 bpp 解析式为准。
 2. **隔离或就地（开工先拍板）**：若场景存在其他角色共用材质/贴图/网格，推荐走**副本隔离**（新建 `_Optimized/<角色名>_VRAM_Opt/`）；单角色场景或用户明确要求**就地修改**时，列出影响面确认后直接就地改，**不擅自克隆角色或场景副本**。
 3. **保留正确导入开关**：默认保留 `mipmap`、`sRGB`、`Read/Write`、`Streaming`、`textureType`；新建或重烘模型贴图必须开 `streamingMipmaps = true`（UI 图标除外）。**显式例外**：磁盘原 PNG 实测全图 `Alpha == 255` 且对应不透明 Shader 时，允许设 `alphaSource = None` 并关闭 `Crunch`（DXT5 → DXT1 显存直接减半）；改遮罩 `sRGB` 前先核对官方原 `.meta` 设置。
-4. **单模块短闭环 + 随时汇报**：每完成 **1 个模块** 立刻做单点近景验图，并向用户简报本模块实测进展、省下显存与任何疑惑/取舍点；出现异常立即单模块隔离回退，绝不攒批最后才验。
+4. **单模块短闭环 + 随时汇报**：每完成 **1 个模块** 立刻做单点近景验图，并向用户简报本模块实测进展、省下显存与取舍点；出现异常立刻单模块隔离回退，保持每步可独立验证。
 5. **双轴独立验收**：量化轴（固定机位像素差 + 连通域归属）与细节轴（发丝/毛衣织物/眼睛/描边 2×/4× 目检）各自独立判定，任一轴失败即该部位不通过。
 
 ---
@@ -33,8 +33,8 @@ description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降�
 
 1. 通过 `VRCAvatarDescriptor` 定位当前激活角色，扫描同场景其余角色识别共享材质/贴图/网格。
 2. **纯内存模拟 NDMF + AAO 构建**：测出真实上传态 `textureMegabytes`、`materialCount`、唯一贴图 VRAM Top-10 与超规格贴图（≥4096）。若场景内有默认关闭的服装/换色变体（如 `CostumeChanger` 下的 `Stryde`/`Syzygy` 或 `MaterialSwap` 银发），**额外补报全服装开启态与全量依赖口径**，避免把默认态 `0.00 MB` 变化误判成无优化空间。
-3. 扫描全部 `AnimationClip` 的 `material.*` 曲线与材质切换绑定，标记运行时动态切换的属性（严禁误删对应贴图）。
-4. 对高占比与低 UV 填充候选，**直接从磁盘读原始 PNG**（绝不透过 Unity `Blit` 读已压缩图）统计：真实 UV 填充率、有效非零像素外接盒、`Alpha < 255` 占比、法线非平占比。
+3. 扫描全部 `AnimationClip` 的 `material.*` 曲线与材质切换绑定，标记运行时动态切换的属性以完整保留对应贴图。
+4. 对高占比与低 UV 填充候选，**直接从磁盘读原始 PNG**（绕开 Unity 已压缩图）统计：真实 UV 填充率、有效非零像素外接盒、`Alpha < 255` 占比、法线非平占比。
 
 **完成判据**：激活角色与共享冲突清单落账、NDMF 编译态真实显存与 Top-10 已测出、动画材质属性与磁盘像素审计全部完成、零资产被修改。
 
@@ -51,7 +51,7 @@ description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降�
 
 ### 阶段 3 · 隔离、备份与固定机位基线抓拍（首次写入前最后门禁）
 
-1. **精准备份**：在目标工程根目录 `_存档/<YYYYMMDD>_vram_opt/` 保留**单份**字节级备份（当前 `.unity` 场景、涉及材质球、全部待改贴图的 `.meta` 与导入设置 JSON）；**仅留此一份**，勿重复写入 `.ops/vrc-texture-opt/backup/`，也勿放进 `Assets/`。
+1. **精准备份**：按 `vrc-unity-core` 在目标工程根目录 `_存档/<YYYYMMDD>_vram_opt/` 保留 **Single Backup**（含 `.unity`、涉及材质球、待改贴图 `.meta` 与导入设置 JSON，不重复写入 `.ops/`）。
 2. **锁定机位拍前图**：按 `references/visual-verification.md` 用 Humanoid `Head` 骨骼固定相机参数并存 `cameras.json`，在**首次写入任何资产前**拍完覆盖全身、脸/眼/脖颈、头发、织物/服装、配饰与鞋袜的「优化前」基准图，保存到用户可见目录（如 `_预览输出/vram_opt_before/`）。
 
 **完成判据**：场景与 `.meta` 字节级快照齐全、`cameras.json` 已锁定、所有待改部位均有优化前基准图落盘。
@@ -76,8 +76,8 @@ description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降�
 
 ### 阶段 6 · 清理、台账与交付
 
-1. **清理零引用草稿**：统一走 MCP 原生 `manage_asset(action="delete")`（`execute_code` 默认会拦截 `AssetDatabase.DeleteAsset` 与 `File.Delete`）删净中途放弃的未引用网格/贴图与临时缓存文件，不留会话标识文件。
-2. **更新台账与保存**：逐张追加本次变动（含回退行）至 `<project>/.ops/vrc-texture-opt/ledger.tsv`；执行 `AssetDatabase.SaveAssets()` 与 `EditorSceneManager.SaveScene(scene)`，确认 `scene.isDirty == false`。
+1. **清理零引用草稿**：按 `vrc-unity-core` 通过 MCP `manage_asset(action="delete")` 删净中途放弃的未引用网格/贴图与临时缓存文件。
+2. **更新台账与保存**：逐张追加本次变动（含回退行）至 `<project>/.ops/vrc-texture-opt/ledger.tsv`，执行 `vrc-unity-core` Closing Gate 保存场景。
 3. **交付报告**：输出固定结构摘要——方向与档位 → 前后 NDMF 真账对照 → 逐模块改动与合并明细 → 双轴验收结论与前后对比图目录 → 备份与回滚路径。
 
 **完成判据**：零引用草稿已清、`ledger.tsv` 已更新、场景已保存（`isDirty == false`）、交付报告七项齐全。
@@ -101,4 +101,4 @@ description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降�
 | 单次脚本连续导入多张 2K BC7 触发 MCP 超时 | Unity CPU 同步 BC7 编码耗时长，超过 30s 桥接超时 | 将 PNG 写盘与 `StartAssetEditing/StopAssetEditing` 批导入拆成独立短步骤 |
 | 删掉大贴图引用后显存仍居高不下 | `_BaseMap` / `_BaseColorMap` / `_OutlineTex` 等隐藏序列化槽位残留旧引用（如妆容包） | 降尺前先做无损去重与 `m_SavedProperties.m_TexEnvs` 逐槽清理，以 NDMF 依赖表验收 |
 | 用 Crunch 当降显存手段，或关闭 mipmap 省显存 | Crunch 运行时仍解压为 DXT1/DXT5（显存零下降且损画质）；关 mipmap 远近皆糊且伤性能 | 降显存只靠分辨率、格式与 UV/合图；保留 mipmap，高质量材质关闭 Crunch |
-| 旋转 UV 岛 90° 后法线明暗翻转 | 原 FBX 切线 `mesh.tangents` 按原 +U/+V 计算 | 带法线的网格重排一律**禁止旋转 UV 岛**（纯平移缩放 100% 保留原切线） |
+| 旋转 UV 岛 90° 后法线明暗翻转 | 原 FBX 切线 `mesh.tangents` 按原 +U/+V 计算 | 带法线的网格重排仅做纯平移与等比缩放（`rotation = false`），100% 保留原切线 |

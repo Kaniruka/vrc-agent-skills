@@ -81,6 +81,27 @@ def _strip_fenced_code_blocks(md_text: str) -> str:
     return re.sub(r"```.*?```", "", md_text, flags=re.S)
 
 
+def _scan_cs_string(text: str, start: int, quote: str, verbatim: bool) -> int:
+    i = start
+    n = len(text)
+    while i < n:
+        if verbatim:
+            if text[i] == '"':
+                if i + 1 < n and text[i + 1] == '"':
+                    i += 2
+                    continue
+                return i + 1
+            i += 1
+        else:
+            if text[i] == "\\":
+                i += 2
+                continue
+            if text[i] == quote:
+                return i + 1
+            i += 1
+    return n
+
+
 def _check_codedom_cs(rel: str, text: str) -> list[LintFinding]:
     findings: list[LintFinding] = []
     if re.search(r"(?m)^\s*using\s+[A-Za-z0-9_.]+\s*;", text):
@@ -113,47 +134,13 @@ def _check_codedom_cs(rel: str, text: str) -> list[LintFinding]:
         if (ch == "$" and nxt == '"') or (ch == "$" and nxt == "@" and nxt2 == '"') or (ch == "@" and nxt == "$" and nxt2 == '"'):
             has_interpolation = True
             is_verbatim = "@" in (ch, nxt)
-            i += 3 if is_verbatim else 2
-            while i < n:
-                if is_verbatim:
-                    if text[i] == '"':
-                        if i + 1 < n and text[i + 1] == '"':
-                            i += 2
-                            continue
-                        i += 1
-                        break
-                    i += 1
-                else:
-                    if text[i] == "\\":
-                        i += 2
-                        continue
-                    if text[i] == '"':
-                        i += 1
-                        break
-                    i += 1
+            i = _scan_cs_string(text, i + (3 if is_verbatim else 2), '"', is_verbatim)
             continue
         if ch == "@" and nxt == '"':
-            i += 2
-            while i < n:
-                if text[i] == '"':
-                    if i + 1 < n and text[i + 1] == '"':
-                        i += 2
-                        continue
-                    i += 1
-                    break
-                i += 1
+            i = _scan_cs_string(text, i + 2, '"', True)
             continue
         if ch in {'"', "'"}:
-            quote = ch
-            i += 1
-            while i < n:
-                if text[i] == "\\":
-                    i += 2
-                    continue
-                if text[i] == quote:
-                    i += 1
-                    break
-                i += 1
+            i = _scan_cs_string(text, i + 1, ch, False)
             continue
         if ch == "{":
             depth += 1

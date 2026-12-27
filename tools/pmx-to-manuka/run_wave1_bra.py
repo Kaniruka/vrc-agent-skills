@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -806,7 +807,7 @@ def main():
     }
     lib.standardize_materials_by_texture(wave1_objs, tex_dir, mat_map)
 
-    mn_png_env = __import__("os").environ.get("MANUKA_BODY_PNG", "")
+    mn_png_env = os.environ.get("MANUKA_BODY_PNG", "")
     mn_png = Path(mn_png_env) if mn_png_env else (work_dir / "textures_processed" / "Manuka_body.png")
     if mn_png.exists() and manuka_body.data.materials:
         mat_b = manuka_body.data.materials[0]
