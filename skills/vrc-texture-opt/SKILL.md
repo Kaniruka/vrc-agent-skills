@@ -1,11 +1,11 @@
 ---
 name: vrc-texture-opt
-description: VRChat 角色贴图显存与材质球优化（Unity + MCP）：贴图降显存/提档、UV 切割重排、单品多材质合并、稀疏眼部/遮罩 ST 裁剪、清理无效 Alpha 与僵尸槽位，以及 NDMF+AAO 真实上传显存审计与双轴视觉验收。
+description: VRChat 贴图显存与材质球优化（Unity + MCP）：档位降尺/提档、UV 切割重排、单品多材质合并、ST 裁剪、无效 Alpha 与僵尸槽位清理，以及 NDMF+AAO 真账审计与双轴视觉验收。
 ---
 
 # VRChat 角色贴图显存与材质球优化
 
-以 **显示效果可控、真账可复算、每步可回滚** 为原则，通过 6 阶段规范工作流优化 VRChat 角色（Unity Built-in / Linear / lilToon / MA / NDMF / AAO）的贴图显存与材质槽位。
+以 **显示效果可控、真账可复算、每步可回滚** 为原则，通过 6 阶段规范工作流优化 VRChat 角色（Unity Built-in / Linear / lilToon / MA / NDMF / AAO）的贴图显存与材质槽位。通用 Unity/MCP 底座约束（隔离、单份备份、CodeDom、Console、保存门禁与 `manage_asset` 删除）遵从 [`vrc-unity-core`](../vrc-unity-core/SKILL.md)。
 
 ## 按需加载的参考与脚本
 
@@ -91,7 +91,8 @@ description: VRChat 角色贴图显存与材质球优化（Unity + MCP）：贴�
 | 遮罩改 `SingleChannel + BC4` 后 MatCap 变纯红 | DX11 下 `BC4` 采 `.rgb` 返回 `(r,0,0)`，lilToon `_MatCapBlendMask` 读 `.rgb` | 仅 Shader 明确只采 `.r` 时用 BC4；lilToon 采 `.rgb` 用 `Default + DXT1`（同 4 bpp 且中性灰） |
 | 裁了脸部 `_MatCap2ndBlendMask` 后睫毛沾上亮片 | `_GlitterColorTex` / `_MatCap2ndBlendMask` 共用 `sampler_MainTex` 的 `Repeat` | 确认网格 UV 全在 `[0, 1]` 后同步把 `_MainTex` 设为 `Clamp`；若 `uvBbox > 100%`（如配饰丝带），放弃裁图与 `Clamp` |
 | 细条纹/字母遮罩降到 1K 后 B 档目检失败 | 高对比细线遮罩（袖口条纹、帽字、袜口）在 1K 处出现 `pct>8 > 0.5%` | 细线高对比遮罩保留 `2048 DXT1`（仍可去无效 Alpha 省一半显存） |
-| 官方发光/透明遮罩强改 Linear 后发雾/羽化偏移，或保存后 `m_CustomRenderQueue` 撞到 `2460` | 作者原包 `.meta` 按 `sRGBTexture=true` 制作，或 `SaveAssets()` 重置队列为 `-1` | 按 [`vrc-color-matching/references/harmony-and-lookbook.md`](../vrc-color-matching/references/harmony-and-lookbook.md) §4 先查原 `.meta` 并在保存后直读磁盘 YAML 核对队列 |
+| 官方发光/透明遮罩强改 Linear 后发雾/羽化偏移，或保存后 `m_CustomRenderQueue` 撞到 `2460` | 作者原包 `.meta` 按 `sRGBTexture=true` 制作，或 `SaveAssets()` 重置队列为 `-1` | 按 [`vrc-shading-and-color/references/liltoon-skin-and-eyes.md`](../vrc-shading-and-color/references/liltoon-skin-and-eyes.md) §7 先查原 `.meta` 并在保存后直读磁盘 YAML 核对队列 |
+| 某材质明明复用主贴图，编译后显存却凭空多出 `4–8 MB` | 材质修改了 `_MainTexHSVG != (0, 1, 1, 1)`，触发 `Light Limit Changer` 构建期额外烘焙 `*_llc_*` 贴图副本 | 审计时核查 `*_llc_*` 副本来源；需兼顾显存时评估将色偏直接合入原图或维持默认 HSVG |
 | 脸部遮罩做了 ST 裁剪后瞳孔变淡/错位 | `lil_common_frag.hlsl` 中 `_Main3rdBlendMask` 直接采 `fd.uvMain` 忽略 `_ST` | 裁剪前查 `references/uv-repack-and-merge.md` 的 lilToon `_ST` 实测表，仅对支持 `_ST` 的槽位裁剪 |
 | 皮肤遮罩改 DXT1 后脖颈出现明显色差接缝 | `neck_fade` / `refl_seamless` 等灰度图暗藏 1–2% 脖颈淡出 Alpha | 改格式前先磁盘实测 `Alpha < 255` 占比；有 Alpha 的平滑渐变遮罩保留 `BC7` |
 | 毛衣复杂拆岛重排扯出黑条或整件贴图错套 | `bbox.Contains` 误吸凹槽内小岛，或原地 `CopySerialized` 与 NDMF Preview 缓存脱节 | 复杂凹形岛/毛衣列为高危级；拆岛用 Union-Find 岛 ID + 精确三角形光栅化，或保留原 UV 仅去无效 Alpha 与 Crunch |

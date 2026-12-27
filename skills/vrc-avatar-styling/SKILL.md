@@ -1,6 +1,6 @@
 ---
 name: vrc-avatar-styling
-description: 将脑中的 VRChat 二次元角色形象感觉（氛围/穿搭/发型/异瞳等）通过 3D 素体锚定试穿对齐视觉共识，结合 VRCSeeker 视觉反搜与 BOOTH 真品核验，交付可在 Unity VRChat 复现的改模蓝图与装配清单。适用于从零构思改模形象、按氛围找真实 BOOTH 穿搭、或核查已有 BOOTH 链接的素体适配与复现方案。
+description: VRChat 改模造型共创与 BOOTH 选品（止于 Unity 开工前）：3D 素体锚定试穿对齐视觉共识、VRCSeeker 视觉反搜与 BOOTH 真品核验，交付可复现蓝图与装配清单，或体检已有 BOOTH 链接。
 ---
 # VRChat 改模形象共创与现实复现
 
@@ -81,7 +81,9 @@ description: 将脑中的 VRChat 二次元角色形象感觉（氛围/穿搭/发
      python scripts/booth_fetch.py item <id1> <id2> --avatar <slug> --full-description --gallery-sheet <tmp>/gallery.png --summary -o <tmp>/details.json
      ```
 
-**完成标准**：每个所需槽位均已通过真实 BOOTH JSON 核验与 Contact Sheet 视觉质检，产出高颜值、在售、适配明确的候选池。
+- **多件拼装遇 BOOTH 无同款异形件**：经 2–3 轮视觉/词法检索确认无高还原现货时，坦诚告知差距，将该槽位标记为「Blender 轻改模/跨模移植」并在开工阶段移交 [`vrc-fitting-and-physics`](../vrc-fitting-and-physics/SKILL.md)，避免强拼失真套装。
+
+**完成标准**：每个所需槽位均已通过真实 BOOTH JSON 核验与 Contact Sheet 视觉质检（或明确标记转 Blender 定制），产出高颜值、在售、适配明确的候选池。
 
 ### Stage 3：Grounded Try-On 实装试穿与视觉共识循环
 

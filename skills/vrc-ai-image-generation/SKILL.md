@@ -1,9 +1,7 @@
 ---
 name: vrc-ai-image-generation
-description: >-
-  AI 绘图与角色画风锁定工作流（Q 版表情包、AI 插画风 UI 图标、角色插画与风格复刻）。
-  用于：调用生图模型/网页版 Gemini 时做参考图采集与 2×2 高清风格校准、防先验劫持提示词、省额度锚点链式批量出图与 429 止损、
-  以及零额度脚本修图、外边界洪泛抠透明底与深色底防白晕验收（零额度 VRChat 3D/矢量菜单图标改用 vrc-menu-localization）。
+description: AI 绘图与角色画风锁定（2×2 风格校准、锚点链式出图、429 止损与洪泛抠透明底）；零额度 VRChat 菜单图标改用 vrc-menu-and-params。
+disable-model-invocation: true
 ---
 
 # AI 绘图与画风锁定工作流
@@ -15,7 +13,7 @@ description: >-
 - **写提示词 / 仿指定画风 / 角色长错配件（多尾巴、长翅膀、画风偏圆滑、多余高光）** → 读 [`references/prompt-and-style-locks.md`](references/prompt-and-style-locks.md)
 - **控成本省额度 / 触发 `429` 限额 / 切换网页版 Gemini 协作传图** → 读 [`references/quota-and-channels.md`](references/quota-and-channels.md)
 - **切图 / 去白底防误抠白发 / 去深色底白晕 / 脚本零额度修眼部高光** → 读 [`references/postprocess-and-cutout.md`](references/postprocess-and-cutout.md)
-- **零额度补齐 VRChat 轮盘实物/功能图标（3D 渲染 + 白色矢量，不耗生图额度）** → 改用技能 `vrc-menu-localization`
+- **零额度补齐 VRChat 轮盘实物/功能图标（3D 渲染 + 白色矢量，不耗生图额度）** → 改用技能 [`vrc-menu-and-params`](../vrc-menu-and-params/SKILL.md)
 - **直接执行切图 + 外缘洪泛抠透明底 + 深色底验收板脚本（Windows 零依赖）** → 运行 [`scripts/slice_and_cutout.ps1`](scripts/slice_and_cutout.ps1)
 
 ---

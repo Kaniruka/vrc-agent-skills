@@ -39,7 +39,7 @@ $$\text{VRAM (bytes)} = W \times H \times \frac{\text{bpp}}{8} \times \begin{cas
 
 - **AAO 会自动剥离未启用的僵尸贴图**：若仅扫场景原材质，常把 AAO 本来就会删掉的大贴图算进“优化前基线”，导致虚报收益。
 - **AAO / 优化器可能升格格式**：部分构建管线代码会将 `DXT1` / `DXT1Crunched` 升为 `DXT5` / `DXT5Crunched`，核查前后对比时以编译后真实格式为准。
-- **LLC 在 `BuildPhase.Optimizing` 克隆主贴图与缓存差异**：构建后进入上传包的可能是 `*_llc_*.asset` 副本，且纯内存解析式合计（含未启用交换包或 LLC 缓存，如 `Chibi_Mao` 曾测得 `72.66 MB`）可能与 `AvatarPerformance` 的 `textureMegabytes`（`66.67 MB`）存在差异，报告中须分列静态 VRCSDK 与 `MaterialSwap` 交换包账本。
+- **LLC 在 `BuildPhase.Optimizing` 克隆主贴图与 HSVG 烘焙翻倍**：构建后进入上传包的可能是 `*_llc_*.asset` 副本；特别注意当材质设置了 `_MainTexHSVG != (0, 1, 1, 1)` 时，LLC 会为受影响贴图额外烘焙独立副本（实测单件服装可多占 **+8.00 MB**）。此外纯内存解析式合计（含未启用交换包或 LLC 缓存）可能与 `AvatarPerformance` 的 `textureMegabytes` 存在差异，报告中须分列静态 VRCSDK 与 `MaterialSwap` 交换包账本。
 
 **标准纯内存测算流程（零磁盘、零场景副作用）**：
 1. `var clone = UnityEngine.Object.Instantiate(avatar);`

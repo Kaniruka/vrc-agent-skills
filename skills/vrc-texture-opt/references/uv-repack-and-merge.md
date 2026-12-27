@@ -40,7 +40,7 @@
 1. **清理隐藏僵尸槽位**：妆容/替换材质（如 `CoolMakeup`）常在 `_BaseMap` / `_BaseColorMap` / `_OutlineTex` 残留旧底图，统一同步或置 `null`（Mao 实测直省 `10.67 MB`，`pct>8 = 0.00000%`）。
 2. **无损重复贴图合并**：排查内容相同的法线/色图副本（如 `UV3_Normal` 3→1、`3.Black` 2→1），合并引用（Mao 实测直省 `12.00 MB`）。
 
-**眼部合成色彩空间、`sRGB` 与渲染队列**：已收敛至 [`../../vrc-color-matching/references/harmony-and-lookbook.md`](../../vrc-color-matching/references/harmony-and-lookbook.md) §4（Linear 空间合成、查原 `.meta` `sRGBTexture`、保存后直读 YAML `m_CustomRenderQueue: 2450`）。
+**眼部合成色彩空间、`sRGB` 与渲染队列**：已收敛至 [`../../vrc-shading-and-color/references/liltoon-skin-and-eyes.md`](../../vrc-shading-and-color/references/liltoon-skin-and-eyes.md) §7（Linear 空间合成、查原 `.meta` `sRGBTexture`、保存后直读 YAML `m_CustomRenderQueue: 2450`）。
 
 ---
 
